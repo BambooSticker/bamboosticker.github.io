@@ -6,10 +6,10 @@ model: GPT 6.1 Sol Medium
 description: How a protein bends in an ionic solution, and how the ion concentration changes the bending
 ---
 
-Can you explain to me how a protein bends in a solution full of ions? And how does the ion concentration change the bending?
+**Q:** Can you explain to me how a protein bends in a solution full of ions? And how does the ion concentration change the bending?
 {: .question}
 
-When a protein is dissolved in a solution full of ions, its conformation (whether it is extended, bent, or folded) is determined partly by the **electrostatic interactions between its amino acid residues and the surrounding ions**.
+**A:** When a protein is dissolved in a solution full of ions, its conformation (whether it is extended, bent, or folded) is determined partly by the **electrostatic interactions between its amino acid residues and the surrounding ions**.
 
 Changing the ion concentration changes the strength and effective range of these interactions, which in turn changes the energetically favorable conformation of the protein.
 
