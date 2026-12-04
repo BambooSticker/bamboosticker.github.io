@@ -105,7 +105,13 @@
 } /* Literal.Number.Oct */
 .highlight .sb {
   color: #ed9d13;
-} /* Literal.String.Backtick */ /* Literal.String.Char */ /* Literal.String.Doc */ /* Literal.String.Double */ /* Literal.String.Escape */
+} /* Literal.String.Backtick */
+.highlight .sc {
+  color: #ed9d13;
+} /* Literal.String.Char */
+.highlight .sd {
+  color: #ed9d13;
+} /* Literal.String.Doc */ /* Literal.String.Double */ /* Literal.String.Escape */
 .highlight .sh {
   color: #ed9d13;
 } /* Literal.String.Heredoc */ /* Literal.String.Interpol */ /* Literal.String.Other */

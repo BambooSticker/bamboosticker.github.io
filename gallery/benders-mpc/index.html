@@ -1,171 +1,127 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Benders decomposition for MPC | Zhe Li </title> <meta name="author" content="Zhe Li"> <meta name="description" content="a one-dimensional, one-step MPC solved by generalized Benders decomposition"> <meta name="keywords" content="Zhe Li, Princeton, chemical engineering, process systems engineering, optimization, machine learning, control, Benders decomposition"> <meta property="og:site_name" content="Zhe Li"> <meta property="og:type" content="website"> <meta property="og:title" content="Zhe Li | Benders decomposition for MPC"> <meta property="og:url" content="https://bamboosticker.github.io/gallery/benders-mpc/"> <meta property="og:description" content="a one-dimensional, one-step MPC solved by generalized Benders decomposition"> <meta property="og:locale" content="en"> <meta name="twitter:card" content="summary"> <meta name="twitter:title" content="Benders decomposition for MPC"> <meta name="twitter:description" content="a one-dimensional, one-step MPC solved by generalized Benders decomposition"> <script type="application/ld+json">
-    {
-        "author":
-        {
-            "@type": "Person",
-            "name": "Zhe Li"
-        },
-        "url": "https://bamboosticker.github.io/gallery/benders-mpc/",
-        "@type": "WebSite",
-        "description": "a one-dimensional, one-step MPC solved by generalized Benders decomposition",
-        "headline": "Benders decomposition for MPC",
-        
-        "sameAs": ["https://scholar.google.com/citations?user=c2iAPW8AAAAJ","https://github.com/BambooSticker","https://www.linkedin.com/in/zhe-li-1bb527282"],
-        
-        "name": "Zhe Li",
-        "@context": "https://schema.org"
-    }
-  </script> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
-  :root {
-    --max-content-width: 930px;
-  }
-</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:400,400i,500,500i,600|IBM+Plex+Mono:400|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="/assets/img/favicon-squirtle.png?v=db6e59f60f18e1abd5135cd8208d8187"> <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=d893808a0c7c94f9e2fe1c6105489833"> <link rel="stylesheet" href="/assets/css/main.css?v=3bb50ff8eeb7ad116724b56a820139fa"> <link rel="canonical" href="https://bamboosticker.github.io/gallery/benders-mpc/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
-    initTheme();
-  </script> <link rel="stylesheet" href="/assets/al_email_protect/css/email-protect.css"> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> Zhe Li </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">publications </a> </li> <li class="nav-item active"> <a class="nav-link" href="/gallery/">model gallery <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/favorite-papers/">favorite papers </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Benders decomposition for MPC</h1> <p class="post-description">a one-dimensional, one-step MPC solved by generalized Benders decomposition</p> </header> <article> <p><strong>Language:</strong> Python · <strong>Source:</strong> <a href="https://github.com/BambooSticker/Model-Gallery/blob/main/benders_mpc.ipynb" rel="external nofollow noopener" target="_blank"><code class="language-plaintext highlighter-rouge">benders_mpc.ipynb</code></a> on GitHub · <a href="/gallery/">all models</a></p> <p>A minimal model predictive control problem that shows, step by step, how generalized Benders decomposition builds a piecewise-affine approximation of the value function with cuts, and how initialization changes convergence.</p> <div class="jupyter-notebook" style="position: relative; width: 100%; margin: 0 auto;"> <div class="jupyter-notebook-iframe-container"> <iframe src="/assets/jupyter/gallery/benders_mpc.ipynb.html" style="position: absolute; top: 0; left: 0; border-style: none;" width="100%" height="100%" onload="this.parentElement.style.paddingBottom = (this.contentWindow.document.documentElement.scrollHeight + 10) + 'px'"></iframe> </div> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Zhe Li. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Last updated: December 04, 2026. </div> </footer> <script>
-  window.alFolio = {
-    compatBootstrap: false
-  };
-</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
-    addBackToTop();
-  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
-// get the ninja-keys element
-const ninja = document.querySelector('ninja-keys');
-
-// add the home and posts menu items
-ninja.data = [{
-    id: "nav-about",
-    title: "about",
-    section: "Navigation",
-    handler: () => {
-      window.location.href = "/";
-    },
-  },{id: "nav-publications",
-          title: "publications",
-          description: "in reverse chronological order.",
-          section: "Navigation",
-          handler: () => {
-            window.location.href = "/publications/";
-          },
-        },{id: "nav-model-gallery",
-          title: "model gallery",
-          description: "mathematical models and interactive explainers from coursework, research, and self-study",
-          section: "Navigation",
-          handler: () => {
-            window.location.href = "/gallery/";
-          },
-        },{id: "nav-favorite-papers",
-          title: "favorite papers",
-          description: "papers I keep coming back to",
-          section: "Navigation",
-          handler: () => {
-            window.location.href = "/favorite-papers/";
-          },
-        },{id: "models-axial-dispersion-model-of-a-packed-bed-reactor",
-          title: 'Axial dispersion model of a packed-bed reactor',
-          description: "steady-state and dynamic profiles of a packed-bed reactor, solved with finite element methods",
-          section: "Models",handler: () => {
-              window.location.href = "/gallery/axial-dispersion/";
-            },},{id: "models-benders-decomposition-for-mpc",
-          title: 'Benders decomposition for MPC',
-          description: "a one-dimensional, one-step MPC solved by generalized Benders decomposition",
-          section: "Models",handler: () => {
-              window.location.href = "/gallery/benders-mpc/";
-            },},{id: "models-scenario-partitioning-for-two-stage-stochastic-lps",
-          title: 'Scenario partitioning for two-stage stochastic LPs',
-          description: "how recourse solutions can drive scenario reduction in two-stage stochastic programming",
-          section: "Models",handler: () => {
-              window.location.href = "/gallery/dual-partition-2slp/";
-            },},{id: "models-how-the-planning-horizon-changes-optimal-control",
-          title: 'How the planning horizon changes optimal control',
-          description: "scalar LQR solved step by step, with interactive plots of the planning horizon",
-          section: "Models",handler: () => {
-              window.location.href = "/gallery/planning-horizon/";
-            },},{id: "models-q-r-inventory-control",
-          title: '(Q, R) inventory control',
-          description: "fixed-point solution of the continuous-review (Q, R) inventory model",
-          section: "Models",handler: () => {
-              window.location.href = "/gallery/qr-inventory/";
-            },},{id: "models-two-stage-robust-optimization",
-          title: 'Two-stage robust optimization',
-          description: "column-and-constraint generation for a robust location–transportation problem",
-          section: "Models",handler: () => {
-              window.location.href = "/gallery/two-stage-robust-opt/";
-            },},{id: "news-our-paper-on-learning-to-control-inexact-benders-decomposition-via-reinforcement-learning-is-out-in-computers-amp-amp-chemical-engineering-code-rl-igbd",
-          title: 'Our paper on learning to control inexact Benders decomposition via reinforcement learning is...',
-          description: "",
-          section: "News",},{id: "news-presented-a-poster-at-the-peter-o-stahl-advanced-design-forum-in-minneapolis",
-          title: 'Presented a poster at the Peter O. Stahl Advanced Design Forum in Minneapolis....',
-          description: "",
-          section: "News",},{id: "news-started-my-ph-d-in-chemical-and-biological-engineering-at-princeton-with-prof-christos-maravelias-and-presented-a-poster-at-the-ifac-world-congress-in-busan-korea-tada",
-          title: 'Started my Ph.D. in Chemical and Biological Engineering at Princeton with Prof. Christos...',
-          description: "",
-          section: "News",},{id: "news-two-papers-to-appear-at-ieee-cdc-2026-on-stable-learned-dynamics-via-mixed-integer-lyapunov-constraints-and-on-feasibility-aware-imitation-learning-for-benders-decomposition-also-presenting-a-poster-at-the-aiche-annual-meeting-in-minneapolis",
-          title: 'Two papers to appear at IEEE CDC 2026, on stable learned dynamics via...',
-          description: "",
-          section: "News",},{id: "questions-protein-bending-and-ionic-concentration",
-          title: 'Protein bending and ionic concentration',
-          description: "How a protein bends in an ionic solution, and how the ion concentration changes the bending",
-          section: "Questions",handler: () => {
-              window.location.href = "/questions/protein-bending/";
-            },},{id: "questions-planck-s-constant-and-the-partition-function",
-          title: 'Planck’s constant and the partition function',
-          description: "The unit of Planck’s constant, and why it appears in the phase-space canonical partition function",
-          section: "Questions",handler: () => {
-              window.location.href = "/questions/planck-constant/";
-            },},{
-        id: 'social-email',
-        title: 'email',
-        section: 'Socials',
-        handler: () => {
-          window.open("mailto:%7A%6C%32%37%33%31@%70%72%69%6E%63%65%74%6F%6E.%65%64%75", "_blank");
-        },
-      },{
-        id: 'social-scholar',
-        title: 'Google Scholar',
-        section: 'Socials',
-        handler: () => {
-          window.open("https://scholar.google.com/citations?user=c2iAPW8AAAAJ", "_blank");
-        },
-      },{
-        id: 'social-github',
-        title: 'GitHub',
-        section: 'Socials',
-        handler: () => {
-          window.open("https://github.com/BambooSticker", "_blank");
-        },
-      },{
-        id: 'social-linkedin',
-        title: 'LinkedIn',
-        section: 'Socials',
-        handler: () => {
-          window.open("https://www.linkedin.com/in/zhe-li-1bb527282", "_blank");
-        },
-      },{
-      id: 'light-theme',
-      title: 'Change theme to light',
-      description: 'Change the theme of the site to Light',
-      section: 'Theme',
-      handler: () => {
-        setThemeSetting("light");
-      },
-    },
-    {
-      id: 'dark-theme',
-      title: 'Change theme to dark',
-      description: 'Change the theme of the site to Dark',
-      section: 'Theme',
-      handler: () => {
-        setThemeSetting("dark");
-      },
-    },
-    {
-      id: 'system-theme',
-      title: 'Use system default theme',
-      description: 'Change the theme of the site to System Default',
-      section: 'Theme',
-      handler: () => {
-        setThemeSetting("system");
-      },
-    },];
-
-</script> <script src="/assets/al_search/js/shortcut-key.js"></script> <script defer src="/assets/al_email_protect/js/email-protect.js"></script> </body> </html>
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>Benders Decomposition for MPC · Zhe Li</title> <meta name="description" content="A one-dimensional, one-step model predictive control problem solved by generalized Benders decomposition, with interactive plots of the cuts."> <link rel="canonical" href="https://bamboosticker.github.io/gallery/benders-mpc/"> <link rel="icon" href="/assets/img/favicon-squirtle.png"> <script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"> <script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script> <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script> <style>
+/* Same style as planning-horizon.html: black, white and neutral greys throughout, plots included.
+   Line style tells the curves apart: solid for the value function, dashed for what is compared with it, thin for single cuts. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#e8e8e8);--mute:light-dark(#595959,#a8a8a8);--rule:light-dark(#d9d9d9,#3a3a3a);--panel:light-dark(#f5f5f5,#242424)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.read{max-width:760px;margin:0 auto}
+.wide{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,30px);margin:34px 0 12px}
+h3{font-size:18.5px;margin:30px 0 8px;display:flex;gap:12px;align-items:baseline}
+h3 .n{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--bg);background:var(--ink);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+p{margin:0 0 14px}
+a{color:var(--ink)}
+.back{margin:0 0 20px;font-size:15px}
+.back a{text-decoration:none}
+.back a:hover{text-decoration:underline}
+.dek{font-size:18.5px;color:var(--mute);margin-bottom:8px}
+.prob{border-block:2px solid var(--ink);padding:6px 0;margin:10px 0 16px}
+mjx-container[display="true"]{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+ol{padding-left:22px}
+li{margin-bottom:10px}
+.lab{background:var(--panel);border-block:1px solid var(--rule)}
+.lab h2{margin-top:0}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:6px 28px;align-items:end;margin:0 0 12px}
+.ctl .sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:500;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
+input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.sw.d{border-top:3px dashed var(--ink)}
+.sw.c{border-top:1px solid var(--ink)}
+.sw.o{width:8px;height:8px;border:0;border-radius:50%;background:var(--ink)}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px}
+.card h4{margin:0 0 2px;font:500 15px 'IBM Plex Sans',sans-serif}
+.card h4 span{color:var(--mute);font-weight:400}
+.fig{position:relative;height:270px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+figure{margin:20px 0}
+figcaption,.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lbl{fill:var(--ink);font-weight:500}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .zero{stroke:var(--mute);stroke-width:1}
+svg .opt{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3}
+svg .val{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .dash{stroke:var(--ink);stroke-width:2.8;stroke-dasharray:8 5;fill:none}
+svg .cut{stroke:var(--ink);stroke-width:1.1}
+svg .dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
+.tbl{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead tr:last-child th{border-bottom:1.5px solid var(--ink)}
+tr.off td{opacity:.3}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.plots{grid-template-columns:minmax(0,1fr)}.fig{height:230px}th,td{padding-inline:8px}}
+</style> </head> <body> <header class="band" style="padding-bottom:0"> <div class="read"> <p class="back"><a href="/gallery/">← Model gallery</a></p> <h1>Benders decomposition for MPC</h1> <p class="dek">A one-dimensional, one-step <a href="https://en.wikipedia.org/wiki/Model_predictive_control" rel="external nofollow noopener" target="_blank">model predictive control</a> problem that shows how generalized <a href="https://en.wikipedia.org/wiki/Benders_decomposition" rel="external nofollow noopener" target="_blank">Benders decomposition</a> works when the complicating variable is continuous.</p> </div> </header> <main class="band" style="padding-top:8px"> <div class="read"> <h2>The problem</h2> <div class="prob"> \[ \begin{aligned} \mathcal P(x):=\min_{u,\,x^+}\quad &amp; Q\big[(x^+-x_s)^2+(x-x_s)^2\big]+R\,u^2\\ \text{s.t.}\quad &amp; x^+=Ax+Bu,\\ &amp; u\in\mathbb R,\quad x^+\in\mathbb R. \end{aligned} \] </div> <p>Given the current state \(x\), we choose the control input \(u\) that moves the next state \(x^+\) toward the setpoint \(x_s\) without using too much input. The term in \(x\) is a constant, because \(x\) is known. The example uses \(Q=R=1\), \(A=3\), \(B=2.5\), \(x=0.5\) and \(x_s=0.2\).</p> <p>The input \(u\) is the complicating variable: once it is fixed, only the dynamics are left to evaluate. Benders decomposition keeps \(u\) in a master problem and moves the dynamics and the state cost to a subproblem.</p> <h2>Master problem</h2> <p>The master problem determines the control input \(u\) and approximates its effect on the dynamic system. The calculated input is then evaluated in the subproblem.</p> \[ \begin{aligned} \min_{u,\,\eta}\quad &amp; R\,u^2+\eta\\ \text{s.t.}\quad &amp; \eta\ge\mathcal S(u^l)+\lambda^l\,(u-u^l)\quad\forall\,l\in\mathcal L,\\ &amp; u\in\mathbb R,\quad \eta\in\mathbb R_+. \end{aligned} \] <p>The variable \(\eta\) stands in for the state cost \(\mathcal S(u)\). Each constraint is a Benders cut built at an earlier input \(u^l\), and \(\mathcal L\) collects the cuts found so far.</p> <h2>Subproblem</h2> <p>The subproblem evaluates the effect of the given control input \(u\).</p> \[ \begin{aligned} \mathcal S(u)=\min_{\bar u,\,x^+}\quad &amp; Q\big[(x^+-x_s)^2+(x-x_s)^2\big]\\ \text{s.t.}\quad &amp; x^+=Ax+B\bar u,\\ &amp; \bar u=u\;:\;\lambda,\\ &amp; \bar u\in\mathbb R,\quad x^+\in\mathbb R. \end{aligned} \] <p>The dual \(\lambda\) of the constraint that fixes the input is the slope of \(\mathcal S\) at \(u\). Together with the value \(\mathcal S(u)\), it is all a cut needs.</p> <h2>The value function</h2> <p>For this problem, \(\mathcal S(u)\) is just a quadratic function:</p> \[ \begin{aligned} \mathcal S(u)&amp;=Q\,(Ax+Bu-x_s)^2+Q\,(x-x_s)^2,\\ \lambda=\mathcal S'(u)&amp;=2QB\,(Ax+Bu-x_s). \end{aligned} \] <figure> <div class="legend" aria-hidden="true"> <span><i class="sw"></i>Value function \(\mathcal S(u)\)</span><span><i class="sw d"></i>Full objective \(R\,u^2+\mathcal S(u)\)</span> </div> <div class="card"><div class="fig"><svg id="gV" role="img" aria-label="The value function S(u) and the full objective, both convex quadratics; the full objective is smallest at u=-0.448"></svg></div></div> <figcaption>Figure 1. The value function and the full objective. The dot marks the optimal input \(u^*\approx-0.448\).</figcaption> </figure> <p>The master problem does not see this curve. It has to learn it from the cuts, and because \(\mathcal S\) is convex, every cut is a tangent line that stays below it.</p> <h2>Generalized Benders decomposition</h2> <p>Each iteration \(l\) has three steps.</p> <h3> <span class="n">1</span>Solve the master problem</h3> <p>This gives the next input \(u^l\). In the first iteration, we can also skip this step and supply a starting input.</p> <h3> <span class="n">2</span>Solve the subproblem</h3> <p>Fix \(u=u^l\), and record the cost \(\mathcal S(u^l)\) and the dual \(\lambda^l\).</p> <h3> <span class="n">3</span>Add the Benders cut</h3> <p>Add \(\eta\ge\mathcal S(u^l)+\lambda^l(u-u^l)\) to the master problem, and return to step 1.</p> </div> </main> <section class="band lab" aria-label="Benders iterations with and without initialization"> <div class="wide"> <h2>Eight iterations, with and without initialization</h2> <p>Without initialization, the first master problem has no cuts, so it returns \(u^1=0\), the cheapest input. With initialization, we set the first input to \(u^1=-0.45\), close to the optimum. Move the sliders to step through the iterations or to try another starting input.</p> <div class="ctl"> <div class="sl"> <label for="sL"><span>Iterations</span><output id="oL"></output></label><input type="range" id="sL" min="1" max="8" step="1" value="8"> </div> <div class="sl"> <label for="sU"><span>Starting input \(u^1\), with initialization</span><output id="oU"></output></label><input type="range" id="sU" min="-1" max="0.25" step="0.01" value="-0.45"> </div> <label class="tog" for="kZ"><input type="checkbox" id="kZ"> Zoom in on \(u^*\)</label> </div> <div class="legend" aria-hidden="true"> <span><i class="sw"></i>Value function \(\mathcal S(u)\)</span> <span><i class="sw c"></i>Benders cut (fainter is earlier)</span> <span><i class="sw o"></i>Input \(u^l\)</span> <span><i class="sw d"></i>Piecewise affine approximation</span> </div> <div class="plots"> <div class="card"> <h4>Cuts <span>without initialization</span> </h4> <div class="fig"><svg id="gC0" role="img" aria-label="Value function and Benders cuts, without initialization"></svg></div> </div> <div class="card"> <h4>Cuts <span>with initialization</span> </h4> <div class="fig"><svg id="gC1" role="img" aria-label="Value function and Benders cuts, with initialization"></svg></div> </div> <div class="card"> <h4>Approximation <span>without initialization</span> </h4> <div class="fig"><svg id="gA0" role="img" aria-label="Value function and its piecewise affine approximation, without initialization"></svg></div> </div> <div class="card"> <h4>Approximation <span>with initialization</span> </h4> <div class="fig"><svg id="gA1" role="img" aria-label="Value function and its piecewise affine approximation, with initialization"></svg></div> </div> </div> <p class="note">Figure 2. The cuts added so far, and the piecewise affine approximation they form. The approximation is what the master problem uses in place of \(\mathcal S(u)\): at each \(u\), the largest of the cuts and zero. The dotted line marks \(u^*\).</p> <div class="tbl"> <table> <thead> <tr> <th></th> <th colspan="2">Without initialization</th> <th colspan="2">With initialization</th> </tr> <tr> <th>Iteration \(l\)</th> <th>\(u^l\)</th> <th>\(|u^l-u^*|\)</th> <th>\(u^l\)</th> <th>\(|u^l-u^*|\)</th> </tr> </thead> <tbody id="tb"></tbody> </table> </div> </div> </section> <section class="band"> <div class="read"> <h2 style="margin-top:0">Conclusions</h2> <ol> <li> <strong>Generalized Benders decomposition converges much faster with a proper warm start.</strong> After eight iterations, the run that starts from \(u^1=-0.45\) is within 0.0001 of \(u^*\), and the run without initialization is within 0.002.</li> <li> <strong>We don't need a very tight approximation to obtain the optimal solution, if the starting point is good.</strong> The warm-started cuts follow \(\mathcal S(u)\) only near \(u^*\) and lie far below it elsewhere. Without initialization, the approximation is tighter over the whole range, but the solution is less accurate.</li> </ol> </div> </section> <footer class="band"><div class="read">By <a href="/">Zhe Li</a>. The code is in the <a href="https://github.com/BambooSticker/Model-Gallery/blob/main/benders_mpc.ipynb" rel="external nofollow noopener" target="_blank">original notebook</a> on GitHub.</div></footer> <script>
+{
+const $=id=>document.getElementById(id);
+const Q=1,R=1,A=3,B=2.5,x=0.5,xs=0.2,N=8;
+const S=u=>Q*((A*x+B*u-xs)**2+(x-xs)**2),dS=u=>2*Q*B*(A*x+B*u-xs);
+const uOpt=-Q*B*(A*x-xs)/(R+Q*B*B);
+const st={L:N,u1:-0.45,zoom:false};
+const fm=(v,d)=>(Math.abs(v)<0.5*10**-d?0:v).toFixed(d).replace('-','−');
+const lab=v=>String(+v.toPrecision(3)).replace('-','−');
+/* a cut is the line a+g*u; eta>=0 is the line 0 */
+const approx=cuts=>u=>Math.max(0,...cuts.map(c=>c.a+c.g*u));
+/* master problem: the minimizer of R u^2 + max of lines is a line's own minimizer or a crossing of two lines */
+function master(cuts){
+ const ln=[{a:0,g:0},...cuts],eta=approx(cuts),cand=ln.map(c=>-c.g/(2*R));
+ for(let i=0;i<ln.length;i++)for(let j=0;j<i;j++)if(Math.abs(ln[i].g-ln[j].g)>1e-10)cand.push((ln[j].a-ln[i].a)/(ln[i].g-ln[j].g));
+ let best=0,f=Infinity;for(const u of cand){const v=R*u*u+eta(u);if(v<f){f=v;best=u}}
+ return best;
+}
+function gbd(u1){const cuts=[];for(let l=0;l<N;l++){const u=l===0&&u1!==null?u1:master(cuts),g=dS(u);cuts.push({u,g,a:S(u)-g*u})}return cuts}
+function frame(id,xr,yr,xt,yt,body){
+ const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=34,Rt=16,T=20,Bm=24,w=W-L-Rt,h=H-T-Bm;
+ const X=u=>L+(u-xr[0])/(xr[1]-xr[0])*w,Y=v=>T+(yr[1]-v)/(yr[1]-yr[0])*h;
+ let o=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
+ o+=yt.map(v=>`<line class="${v===0?'zero':'grid'}" x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${lab(v)}</text>`).join('');
+ o+=xt.map(v=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${lab(v)}</text>`).join('');
+ o+=`<text class="lbl" x="${W-2}" y="${H-6}" text-anchor="end" font-style="italic">u</text>`;
+ o+=`<line class="opt" x1="${X(uOpt)}" x2="${X(uOpt)}" y1="${T-3}" y2="${T+h}"/><text class="lbl" x="${X(uOpt)}" y="${T-7}" text-anchor="middle">u*</text>`;
+ const b=body(X,Y);
+ s.innerHTML=o+`<g clip-path="url(#${id}c)">${b.lines}</g>`+(b.dots||'');
+}
+function curve(f,xr,X,Y,c){let d='';for(let i=0;i<=240;i++){const u=xr[0]+(xr[1]-xr[0])*i/240;d+=(i?'L':'M')+X(u).toFixed(1)+' '+Y(f(u)).toFixed(1)}return`<path class="${c}" d="${d}"/>`}
+const full={x:[-1,0.25],y:[-1,4],xt:[-1,-0.8,-0.6,-0.4,-0.2,0],yt:[-1,0,1,2,3,4]};
+const near={x:[-0.6,-0.3],y:[0,0.4],xt:[-0.6,-0.5,-0.4],yt:[0,0.1,0.2,0.3,0.4]};
+function render(){
+ const runs=[gbd(null),gbd(st.u1)],v=st.zoom?near:full;
+ $('oL').textContent=st.L;$('oU').textContent=fm(st.u1,2);
+ const J=u=>R*u*u+S(u);
+ frame('gV',full.x,[0,4],full.xt,[0,1,2,3,4],(X,Y)=>({lines:curve(S,full.x,X,Y,'val')+curve(J,full.x,X,Y,'dash'),dots:`<circle class="dot" cx="${X(uOpt)}" cy="${Y(J(uOpt))}" r="4.5"/>`}));
+ runs.forEach((all,k)=>{
+  const cuts=all.slice(0,st.L);
+  frame('gC'+k,v.x,v.y,v.xt,v.yt,(X,Y)=>({
+   lines:cuts.map((c,i)=>`<line class="cut" opacity="${(0.35+0.65*(i+1)/cuts.length).toFixed(2)}" x1="${X(v.x[0])}" y1="${Y(c.a+c.g*v.x[0])}" x2="${X(v.x[1])}" y2="${Y(c.a+c.g*v.x[1])}"/>`).join('')+curve(S,v.x,X,Y,'val'),
+   dots:cuts.filter(c=>c.u>=v.x[0]&&c.u<=v.x[1]&&S(c.u)<=v.y[1]).map(c=>`<circle class="dot" cx="${X(c.u)}" cy="${Y(S(c.u))}" r="3.8"/>`).join('')}));
+  frame('gA'+k,v.x,v.y,v.xt,v.yt,(X,Y)=>({lines:curve(S,v.x,X,Y,'val')+curve(approx(cuts),v.x,X,Y,'dash')}));
+ });
+ $('tb').innerHTML=runs[0].map((c,i)=>`<tr${i<st.L?'':' class="off"'}><td>${i+1}</td>${runs.map(r=>`<td>${fm(r[i].u,4)}</td><td>${Math.abs(r[i].u-uOpt).toFixed(5)}</td>`).join('')}</tr>`).join('');
+}
+$('sL').addEventListener('input',e=>{st.L=+e.target.value;render()});
+$('sU').addEventListener('input',e=>{st.u1=+e.target.value;render()});
+$('kZ').addEventListener('change',e=>{st.zoom=e.target.checked;render()});
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
+for(const id of ['gV','gC0','gC1','gA0','gA1'])ro.observe($(id));
+render();
+}
+</script> </body> </html>
