@@ -462,10 +462,9 @@ body:has(.terrain) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
-  align-items: flex-end;
+  align-items: center;
 
   address {
-    flex: 1 1 8rem;
     margin: 0;
     color: var(--global-text-color-light);
     font-size: 0.8125rem;
@@ -478,26 +477,52 @@ body:has(.terrain) {
   .portrait-block {
     flex-direction: column;
     flex-wrap: nowrap;
-    align-items: flex-start;
+    text-align: center;
+  }
 
-    address {
-      flex: none;
-    }
+  .portrait-info .social .contact-icons {
+    justify-content: center;
+    margin-left: 0;
   }
 }
 
+.portrait-info {
+  flex: 1 1 8rem;
+}
+
+/* A round window, 80 cells wide, on the 100x125 cells of the portrait. The offsets are whole cells. */
 .portrait {
   position: relative;
   display: block;
-  width: 200px;
-  height: 250px;
+  flex: none;
+  width: 160px;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 50%;
   cursor: pointer;
 
   img {
     position: absolute;
-    inset: 0;
+    top: -10px;
+    left: -20px;
     width: 200px;
+    max-width: none;
     height: 250px;
+  }
+
+  /* The frame lies on top, so that it is the same over snow and jacket. */
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--px-2);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
   }
 }
 
@@ -522,11 +547,6 @@ body:has(.terrain) {
   &:checked ~ .portrait-photo,
   &:focus-visible ~ .portrait-photo {
     opacity: 1;
-  }
-
-  &:focus-visible ~ .portrait-photo {
-    outline: 2px solid var(--global-theme-color);
-    outline-offset: 2px;
   }
 }
 
@@ -557,6 +577,11 @@ body:has(.terrain) {
 
     i::before {
       color: var(--global-text-color-light);
+    }
+
+    /* This glyph is drawn smaller than the others. */
+    .ai-google-scholar {
+      font-size: 1.35em;
     }
   }
 }
