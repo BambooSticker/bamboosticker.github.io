@@ -63,6 +63,8 @@ The notebook copies are separate from the [Model-Gallery repo](https://github.co
 
 The planning-horizon tutorial is at `/gallery/planning-horizon/`, with a card in the model gallery. It is one self-contained page, `_models/planning-horizon.html` (`layout: null`), with its styles, script and plots inline; the card image is `assets/img/gallery/planning-horizon.svg`. The page body sits inside a Liquid raw block, so Jekyll leaves its MathJax and JavaScript untouched; the only Liquid in it is the canonical URL, the favicon, the gallery back link and the footer home link. MathJax loads from jsDelivr, and the page follows the site's light/dark setting.
 
+Model pages are black and white by default: white or near-black background, neutral greys, black underlined links, no accent color on headings, boxes, numbers or controls. Plot curves are black too, told apart by line style (solid, dashed). Use color only when line style is not enough. New model pages should follow this; `_models/planning-horizon.html` is the reference.
+
 To update the page, replace everything between the raw tags with the new HTML and keep the front matter and those four Liquid links.
 
 ## Add a paper
