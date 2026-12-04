@@ -551,11 +551,11 @@ body:has(.terrain) {
   }
 }
 
-/* terrain.js draws a scene 110 cells high; --cell is the size of one cell in px. */
+/* terrain.js draws a scene 226 cells high; --cell is the size of one cell in px. */
 .terrain {
-  --cell: 4;
+  --cell: 2;
   width: 100%;
-  height: calc(var(--cell) * 110px);
+  height: calc(var(--cell) * 226px);
   overflow: hidden;
 
   canvas {
@@ -564,15 +564,28 @@ body:has(.terrain) {
   }
 }
 
-@media (min-width: 1600px) and (min-height: 960px) {
+/* Beside the text there is room for the spire, so the scene may start a little higher. */
+@media (min-width: 1000px) {
   .terrain {
-    --cell: 5;
+    margin-top: -1.5rem;
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 960px) and (min-resolution: 2dppx) {
+  .terrain {
+    --cell: 2.5;
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 1100px) {
+  .terrain {
+    --cell: 3;
   }
 }
 
 @media (max-width: 767.98px) {
   .terrain {
-    --cell: 2;
+    --cell: 1;
   }
 }
 
