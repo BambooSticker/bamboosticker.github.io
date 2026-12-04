@@ -47,7 +47,7 @@ Worked examples of every feature (math, Distill-style articles, notebooks, chart
 
 ## Model gallery
 
-The model gallery is at `/gallery/`. Each model has a page in `_models/`, its notebook copy in `assets/jupyter/gallery/`, and a 4:3 thumbnail in `assets/img/gallery/`. The site renders the notebooks as they are and never runs them. Three models are written as their own HTML pages instead: `planning-horizon.html` (next section), `benders-mpc.html` and `two-stage-robust-opt.html`.
+The model gallery is at `/gallery/`. Each model has a page in `_models/`, its notebook copy in `assets/jupyter/gallery/`, and a 4:3 thumbnail in `assets/img/gallery/`. The site renders the notebooks as they are and never runs them. Four models are written as their own HTML pages instead: `planning-horizon.html` (next section), `benders-mpc.html`, `two-stage-robust-opt.html` and `qr-inventory.html`.
 
 To add a model:
 
@@ -68,6 +68,8 @@ Model pages are black and white by default: white or near-black background, neut
 `_models/benders-mpc.html` is built the same way, from `benders_mpc.ipynb`. It shows no code and links to the notebook on GitHub. Its script runs the eight Benders iterations in the browser, with the master problem solved exactly instead of by ipopt. The formulation includes the setpoint of 0.2 that the notebook's code uses but its text leaves out.
 
 `_models/two-stage-robust-opt.html` is built the same way, from `two_stage_robust_opt.ipynb`, and cites Zeng and Zhao (2013). Its numbers are fixed in the page: they were re-solved outside the notebook and match its printed bounds (31,832 and 33,680). The capacities are one of several optimal choices. If you change the data, solve it again and update the table and the `IT` array in the script.
+
+`_models/qr-inventory.html` is built the same way, from `QR_inventory.ipynb`. The iterations in its second figure are orange, so they stand out from the two black curves. Its script computes the curves and the iterations in the browser; the numbers in the text (optimal solution, EOQ, safety stock) are typed in, so update them if you change the data.
 
 To update the planning-horizon page, replace everything between the raw tags with the new HTML and keep the front matter and those four Liquid links.
 
