@@ -18,7 +18,7 @@ permalink: /gallery/planning-horizon/
 <script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script>
 window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
 </script>
@@ -28,21 +28,21 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
    IDEA   a worked example in a course note: problem, numbered steps, boxed result, then the figure
    PICTURE one row of four small linked plots driven by T and the problem data a, b, q, r, shown once the solution is in hand
    COLOUR the site's warm greys, light and dark; its burnt orange (#a84e00, #f29a45 at night) for the finite horizon, grey dashed infinite horizon
-   TYPE   Roboto Slab titles + Roboto text, matching the al-folio site
+   TYPE   IBM Plex Sans throughout, matching the rest of the site
    LAYOUT one 760px reading column for the derivation; the figure band breaks out to 1240px. Plots 4 across, 2 across under 1000px, 1 under 520px */
 :root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#1c1b1a);--ink:light-dark(#23211e,#e9e6e1);--mute:light-dark(#64605a,#a8a39b);--rule:light-dark(#d9d6d0,#3a3835);--panel:light-dark(#eeece7,#242322);--acc:light-dark(#a84e00,#f29a45);--inf:light-dark(#857f77,#8f8a82);--past:light-dark(#ebe8e3,#262423);--tint:light-dark(#fbeede,#35261a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .read{max-width:760px;margin:0 auto}
 .wide{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Roboto Slab",Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
+h1,h2,h3{font-family:"IBM Plex Sans",Georgia,serif;font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
 h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
 h2{font-size:clamp(24px,3vw,30px);margin:34px 0 12px}
 h3{font-size:18.5px;margin:30px 0 8px;display:flex;gap:12px;align-items:baseline}
-h3 .n{font:500 14px Roboto,sans-serif;color:var(--bg);background:var(--acc);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+h3 .n{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--bg);background:var(--acc);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
 p{margin:0 0 14px}
 .back{margin:0 0 20px;font-size:15px}
 .back a{color:var(--acc);text-decoration:none}
@@ -61,7 +61,7 @@ li{margin-bottom:6px}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:4px 0 10px}
 .ctl label{font-weight:500;white-space:nowrap}
 .ctl input{flex:1 1 260px;max-width:520px;height:32px;accent-color:var(--acc);cursor:pointer}
-.ctl output{font:500 22px Roboto,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc);min-width:3.2em}
+.ctl output{font:500 22px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;color:var(--acc);min-width:3.2em}
 .pars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 22px;margin:0 0 16px}
 .pars label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
 .pars output{font-variant-numeric:tabular-nums;color:var(--acc);white-space:nowrap}
@@ -72,7 +72,7 @@ li{margin-bottom:6px}
 .term input:disabled{opacity:.35;cursor:not-allowed}
 .tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:500;cursor:pointer}
 .tog input{width:20px;height:20px;accent-color:var(--acc);margin:0;flex:none}
-button{font:500 14.5px Roboto,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+button{font:500 14.5px 'IBM Plex Sans',system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
 button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -84,12 +84,12 @@ input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sw.p{width:14px;height:12px;border:0;background:var(--past);outline:1px solid var(--rule)}
 .plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 10px 6px}
-.card h4{margin:0 0 2px;font:500 15px Roboto,sans-serif}
+.card h4{margin:0 0 2px;font:500 15px 'IBM Plex Sans',sans-serif}
 .fig{position:relative;height:190px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 24px;margin-top:16px;font-size:14px;color:var(--mute)}
 .nums b{display:block;font-size:22px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-svg text{font:12.5px Roboto,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 svg .grid{stroke:var(--rule);stroke-width:1}
 svg .zero{stroke:var(--mute);stroke-width:1}
 svg .past{fill:var(--past)}
@@ -99,7 +99,7 @@ svg .fin{stroke:var(--acc);stroke-width:2.4;fill:none}
 svg .inf{stroke:var(--inf);stroke-width:1.8;stroke-dasharray:5 4;fill:none}
 svg .dot{fill:var(--acc);stroke:var(--bg);stroke-width:1.5}
 .obs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.obs h4{margin:0 0 4px;font:500 16px Roboto,sans-serif}
+.obs h4{margin:0 0 4px;font:500 16px 'IBM Plex Sans',sans-serif}
 .obs p{font-size:15.5px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500;color:var(--acc)}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}

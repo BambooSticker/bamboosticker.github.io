@@ -191,7 +191,12 @@ article td a,
   }
 }
 
-:focus-visible,
+/* Tied to tags on purpose: PurgeCSS, run at deploy, drops a bare :focus-visible rule. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+pre:focus-visible,
+[tabindex]:focus-visible,
 .btn:focus-visible,
 .bibsearch-form-input:focus-visible {
   outline: 2px solid var(--global-theme-color);
@@ -305,6 +310,12 @@ article td a,
 
 @media (max-width: 575.98px) {
   .navbar {
+    /* Keeps the bar still when the menu opens. */
+    > .container {
+      padding-top: 7px;
+      padding-bottom: 7px;
+    }
+
     .navbar-toggler {
       margin-right: -0.75rem;
       padding: 0.75rem;
@@ -542,7 +553,7 @@ body:has(.terrain) {
 
 /* terrain.js draws a scene 110 cells high; --cell is the size of one cell in px. */
 .terrain {
-  --cell: 3;
+  --cell: 4;
   width: 100%;
   height: calc(var(--cell) * 110px);
   overflow: hidden;
@@ -553,9 +564,9 @@ body:has(.terrain) {
   }
 }
 
-@media (min-width: 1200px) and (min-height: 1020px) {
+@media (min-width: 1600px) and (min-height: 960px) {
   .terrain {
-    --cell: 4;
+    --cell: 5;
   }
 }
 
@@ -842,4 +853,14 @@ footer.sticky-bottom {
     left: 48px;
     background-color: var(--px-accent);
   }
+}
+
+/* Collapsed Abs and Bib panels must not catch the keyboard focus. */
+.publications ol.bibliography li .hidden:not(.open) {
+  visibility: hidden;
+}
+
+/* Notebooks are white iframes: by day, let the page colour show through. */
+html:not([data-theme="dark"]) .jupyter-notebook-iframe-container iframe {
+  mix-blend-mode: multiply;
 }

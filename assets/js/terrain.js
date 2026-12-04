@@ -272,15 +272,15 @@
   measure();
   run();
 
-  // Wait until a good part of the band is in view, then pause only when all of it has left.
+  // Wait until the path is in view, then pause only when the whole scene has left.
   new IntersectionObserver(
     (entries) => {
-      const ratio = entries[entries.length - 1].intersectionRatio;
-      visible = ratio > (visible || started ? 0 : 0.4);
+      const { isIntersecting, boundingClientRect: box } = entries[entries.length - 1];
+      visible = isIntersecting && (started || box.top + (box.height * (PATH + 1)) / rows <= innerHeight);
       started = started || visible;
       run();
     },
-    { threshold: [0, 0.01, 0.41] }
+    { threshold: Array.from({ length: 41 }, (_, i) => i / 40) }
   ).observe(band);
   document.addEventListener("visibilitychange", run);
   new MutationObserver(() => cols && paint()).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
