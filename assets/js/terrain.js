@@ -9,6 +9,8 @@
   const ctx = canvas && canvas.getContext && canvas.getContext("2d");
   if (!ctx) return;
 
+  const ROWS = 226; // height of the scene
+  const SHARE = 0.42; // of the window's height that the scene should take, roughly
   const GROUND = 182; // row on which the hall stands
   const FADE = 20; // rows over which the lawn dissolves into the page
   const CLOCK = 116; // height of the clock's centre above the ground
@@ -412,12 +414,15 @@
 
   function measure() {
     const ratio = devicePixelRatio || 1;
-    const box = band.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    // A cell is a whole number of device pixels, so all cells are equally large.
-    const size = Math.round(parseFloat(getComputedStyle(band).getPropertyValue("--cell")) * ratio) / ratio;
-    const w = Math.ceil(box.width / size - 0.01);
-    const h = Math.floor(box.height / size + 0.01);
+    const width = band.clientWidth;
+    if (!width) return;
+    // A cell is a whole number of device pixels, so all cells are equally large. The hall, 316 cells
+    // wide, has to fit. clientHeight stays the same when a phone hides its address bar.
+    const wanted = Math.round(((root.clientHeight * SHARE) / ROWS) * ratio);
+    const size = Math.max(1, Math.ceil(0.9 * ratio), Math.min(wanted, Math.floor((width / 316) * ratio))) / ratio;
+    const w = Math.ceil(width / size - 0.01);
+    const h = ROWS;
+    root.style.setProperty("--scene-height", h * size + "px");
     if (size === cell && w === cols && h === rows) return;
     cell = size;
     cols = w;

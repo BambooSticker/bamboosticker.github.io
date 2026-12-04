@@ -30,7 +30,7 @@ Before Princeton, I received an M.Sc. in Data Science for Chemical Engineering f
 <section class="home-questions" id="questions" aria-labelledby="questions-title">
 <div class="questions-head">
 <h2 id="questions-title"><svg class="pixel-mark" viewBox="0 0 6 7" width="18" height="21" aria-hidden="true"><path d="M1 0h4v1H1zM0 1h2v1H0zM4 1h2v2H4zM3 3h2v1H3zM2 4h2v1H2zM2 6h2v1H2z"/></svg>Questions</h2>
-<p>Things I asked AI models out of curiosity.</p>
+<p>Things I asked LLMs out of curiosity.</p>
 </div>
 <ul class="model-list">
 {%- assign sorted_questions = site.questions | sort: "date" | reverse -%}
