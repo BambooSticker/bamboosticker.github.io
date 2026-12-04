@@ -33,18 +33,41 @@
 @use "typograms";
 
 /* -----------------------------------------------------------------------------
- * Site override: cerulean theme color (gem default is purple in light mode,
- * cyan in dark mode). These redefine the gem's CSS tokens from _themes.scss.
+ * Site override: warm greys with Princeton orange. The --global-* names redefine
+ * the gem's CSS tokens from _themes.scss; the --px-* names are this site's own.
+ * --px-accent is for decorative marks only: it is too light for text.
  * --------------------------------------------------------------------------- */
 :root {
-  --global-theme-color: #007ba7;
-  --global-hover-color: #007ba7;
-  --global-code-bg-color: rgba(0, 123, 167, 0.05);
+  --global-bg-color: #f6f5f2;
+  --global-card-bg-color: #ffffff;
+  --global-text-color: #23211e;
+  --global-text-color-light: #64605a;
+  --global-theme-color: #a84e00;
+  --global-hover-color: #a84e00;
+  --global-divider-color: #d9d6d0;
+  --global-code-bg-color: rgba(35, 33, 30, 0.05);
+  --px-accent: #e77500;
+  --px-control: #8a857d;
+  --px-1: #8f8a82;
+  --px-2: #b3aea6;
+  --px-3: #cfcbc4;
+  --px-4: #e3e0da;
 }
 
 html[data-theme="dark"] {
-  --global-theme-color: #4fb3df;
-  --global-hover-color: #4fb3df;
+  --global-bg-color: #1c1b1a;
+  --global-card-bg-color: #242322;
+  --global-text-color: #e9e6e1;
+  --global-text-color-light: #a8a39b;
+  --global-theme-color: #f29a45;
+  --global-hover-color: #f29a45;
+  --global-divider-color: #3a3835;
+  --global-code-bg-color: rgba(233, 230, 225, 0.07);
+  --px-control: #77726a;
+  --px-1: #77726a;
+  --px-2: #57534e;
+  --px-3: #403d3a;
+  --px-4: #2c2a28;
 }
 
 /* Site override: smaller profile photo and contact icons on the about page. */
