@@ -1,17 +1,9 @@
 ---
-layout: about
+layout: home
 title: about
 permalink: /
+name_zh: 李喆
 subtitle: Ph.D. Student · <a href='https://cbe.princeton.edu/'>Chemical and Biological Engineering</a> · Princeton University
-
-selected_papers: false # includes a list of papers marked as "selected={true}"
-social: false # the icons are placed in the page body, below the portrait
-
-announcements:
-  enabled: false # includes a list of news items
-
-latest_posts:
-  enabled: false # includes a list of the latest blog posts
 ---
 
 <div class="home-intro" markdown="1">
@@ -22,14 +14,7 @@ latest_posts:
 <img class="portrait-dither" src="{{ '/assets/pixel/portrait-dither.png' | relative_url | bust_file_cache }}" width="200" height="250" alt="Portrait of Zhe Li">
 <img class="portrait-photo" src="{{ '/assets/pixel/portrait-photo.webp' | relative_url | bust_file_cache }}" width="200" height="250" alt="">
 </label>
-<div class="portrait-info">
 <div class="social"><div class="contact-icons">{% social_links %}</div></div>
-<address>
-Department of Chemical and Biological Engineering<br>
-Princeton University<br>
-Princeton, NJ 08544
-</address>
-</div>
 </div>
 
 <div class="home-text" markdown="1">
@@ -41,6 +26,23 @@ Before Princeton, I received an M.Sc. in Data Science for Chemical Engineering f
 </div>
 
 </div>
+
+<section class="home-questions" id="questions" aria-labelledby="questions-title">
+<div class="questions-head">
+<h2 id="questions-title"><svg class="pixel-mark" viewBox="0 0 6 7" width="18" height="21" aria-hidden="true"><path d="M1 0h4v1H1zM0 1h2v1H0zM4 1h2v2H4zM3 3h2v1H3zM2 4h2v1H2zM2 6h2v1H2z"/></svg>Questions</h2>
+<p>Things I asked AI models out of curiosity.</p>
+</div>
+<ul class="model-list">
+{%- assign sorted_questions = site.questions | sort: "date" | reverse -%}
+{%- for q in sorted_questions %}
+<li class="model-row">
+<a href="{{ q.url | relative_url }}">{{ q.title }}</a>
+<time datetime="{{ q.date | date: "%Y-%m-%d" }}">{{ q.date | date: "%b %-d, %Y" }}</time>
+<p>{{ q.description }}</p>
+</li>
+{%- endfor %}
+</ul>
+</section>
 
 <div class="terrain" aria-hidden="true"><canvas id="terrain"></canvas></div>
 <script defer src="{{ '/assets/js/terrain.js' | relative_url | bust_file_cache }}"></script>

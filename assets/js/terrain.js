@@ -1,6 +1,6 @@
 /*
  * The front of Nassau Hall in winter, drawn cell by cell from its proportions (no image is used).
- * While the scene is in view snow falls, and once somebody cycles in and stops by the walk.
+ * The tower clock tells the time in Princeton. While the scene is in view snow falls, and once somebody cycles in and stops by the walk.
  */
 (function () {
   "use strict";
@@ -11,6 +11,7 @@
 
   const GROUND = 182; // row on which the hall stands
   const FADE = 20; // rows over which the lawn dissolves into the page
+  const CLOCK = 116; // height of the clock's centre above the ground
   const PATH = 207; // row under the bicycle's wheels
   const STOP = -62; // where the ride ends, in cells from the middle
   const FRAME = 55; // ms between two frames; the bicycle moves one cell in each
@@ -32,7 +33,7 @@
   let left; // steps still to ride
   let visible = false;
   let started = false;
-  let timer, request;
+  let timer, request, minutes;
   let due = 0; // time of the next frame
 
   // Ordered dithering: the 8x8 Bayer matrix, from the interleaved bits of i ^ j and j.
@@ -253,14 +254,8 @@
     both(4, 4, 98, 121, 2);
     both(10, 11, 98, 121, (x) => (x > 0 ? 2.6 : 1.6));
     box(-12, 12, 122, 122, 2.6);
-    for (let h = -5; h <= 5; h++)
-      for (let x = -5; x <= 5; x++) {
-        const d = Math.hypot(x, h);
-        if (d < 5.4) dot(x, 117 + h, d > 4.3 ? 0.4 : 5);
-      }
-    [0, 1, 2].forEach((k) => dot(0, 117 + k, 0));
-    [1, 2].forEach((k) => dot(k, 117 - k, 0));
     box(-12, 12, 123, 126, (x) => 0.7 + 0.06 * (x + 12));
+    for (let h = -6; h <= 6; h++) for (let x = -6; x <= 6; x++) if (Math.hypot(x, h) < 6.5) dot(x, CLOCK + h, 0.4); // the hands come later
     box(-13, 13, 127, 127, (x) => (x % 2 ? 3.6 : 1));
     box(-14, 14, 128, 129, 4.2);
     box(-11, 11, 130, 132, (x) => 0.7 + 0.06 * (x + 11));
@@ -279,6 +274,27 @@
     box(0, 0, 172, 179, 4);
     box(-5, 5, 175, 175, 4.4);
     both(4, 4, 174, 176, 4.4);
+  }
+
+  // The clock face, with both hands at the present time in Princeton.
+  function setClock() {
+    const [hour, minute] = new Date().toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" }).split(":").map(Number);
+    const put = (x, h, t) => (tones[(GROUND - 1 - CLOCK - Math.round(h)) * cols + Math.floor(cols / 2) + Math.round(x)] = t);
+    for (let h = -5; h <= 5; h++) for (let x = -5; x <= 5; x++) if (Math.hypot(x, h) < 5.5) put(x, h, 5);
+    [[5, 0], [-5, 0], [0, 5], [0, -5]].forEach(([x, h]) => put(x, h, 3));
+    const hand = (turn, length) => {
+      for (let k = 0; k <= length; k += 0.25) put(k * Math.sin(turn * 2 * Math.PI), k * Math.cos(turn * 2 * Math.PI), 0);
+    };
+    hand(minute / 60, 4.4);
+    hand((hour + minute / 60) / 12, 2.6);
+  }
+
+  function keepTime() {
+    clearTimeout(minutes);
+    minutes = setTimeout(keepTime, 60050 - (Date.now() % 60000));
+    if (!cols) return;
+    setClock();
+    for (let r = GROUND - 8 - CLOCK; r < GROUND + 6 - CLOCK; r++) for (let x = -6; x <= 6; x++) paintCell(r * cols + Math.floor(cols / 2) + x);
   }
 
   function paintCell(i) {
@@ -388,6 +404,7 @@
     const names = ["--global-bg-color", "--px-4", "--px-3", "--px-2", "--px-1", "--global-text-color-light", "--px-accent", "--px-snow", "--px-snow-shade", "--px-flake", "--px-flake-far", "--px-flake-front"];
     inks = names.map((name) => style.getPropertyValue(name).trim());
     shade();
+    setClock();
     overlay = new Map();
     for (let i = 0; i < tones.length; i++) paintCell(i);
     paintMoving();
@@ -446,6 +463,7 @@
 
   measure();
   run();
+  keepTime();
 
   // Snow falls while any of the scene is in view. The ride waits until the path is.
   new IntersectionObserver(
@@ -457,7 +475,7 @@
     },
     { threshold: Array.from({ length: 41 }, (_, i) => i / 40) }
   ).observe(band);
-  document.addEventListener("visibilitychange", run);
+  document.addEventListener("visibilitychange", () => (run(), document.hidden || keepTime()));
   new MutationObserver(() => cols && paint()).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   new ResizeObserver(resized).observe(band);
   addEventListener("resize", resized); // page zoom may change only the pixel ratio

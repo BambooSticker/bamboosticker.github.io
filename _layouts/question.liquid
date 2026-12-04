@@ -69,7 +69,7 @@
     {% endif %}
   </head>
   <body>
-    <nav><a href="{{ '/questions/' | relative_url }}">Questions</a></nav>
+    <nav><a href="{{ '/#questions' | relative_url }}">Questions</a></nav>
     <main>
       <h1>{{ page.title }}</h1>
       <p>{{ page.date | date: "%B %-d, %Y" }}{% if page.model %}, asked {{ page.model }}{% endif %}</p>
