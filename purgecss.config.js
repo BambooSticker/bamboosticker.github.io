@@ -23,5 +23,7 @@ module.exports = {
     // and page chrome (scroll-progress bar, ToC) bleeds through a zoomed image.
     "medium-zoom-overlay",
     "medium-zoom-image--opened",
+    // The back-to-top button is created by a CDN script, so its id never appears in _site.
+    "back-to-top",
   ],
 };

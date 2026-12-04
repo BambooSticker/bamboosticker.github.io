@@ -52,6 +52,16 @@
   --px-2: #b3aea6;
   --px-3: #cfcbc4;
   --px-4: #e3e0da;
+
+  /* The gem's remaining tokens, expressed through the ones above. */
+  --global-hover-text-color: var(--global-bg-color);
+  --global-highlight-color: var(--global-theme-color);
+  --global-newsletter-bg-color: var(--global-card-bg-color);
+  --global-newsletter-text-color: var(--global-text-color);
+  --global-back-to-top-bg-color: var(--global-card-bg-color);
+  --global-back-to-top-text-color: var(--global-text-color-light);
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
 html[data-theme="dark"] {
@@ -68,45 +78,760 @@ html[data-theme="dark"] {
   --px-2: #57534e;
   --px-3: #403d3a;
   --px-4: #2c2a28;
+  --global-hover-text-color: var(--global-bg-color);
+  --global-newsletter-bg-color: var(--global-card-bg-color);
+  --global-newsletter-text-color: var(--global-text-color);
+  --global-back-to-top-bg-color: var(--global-card-bg-color);
+  --global-back-to-top-text-color: var(--global-text-color-light);
 }
 
-/* Site override: smaller profile photo and contact icons on the about page. */
-@media (min-width: 576px) {
-  .profile {
-    width: 200px;
+/* Base type. The gem sets Roboto at weight 300 in a CSS layer, so plain rules here win. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+
+  > [role="main"] {
+    flex: 1 0 auto;
   }
 }
 
-.profile .more-info {
-  font-size: 0.85rem;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.375rem;
+  letter-spacing: -0.005em;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+h4,
+h5,
+h6 {
+  font-size: 1rem;
+}
+
+b,
+strong {
+  font-weight: 500;
+}
+
+pre,
+code {
+  font-family: var(--font-mono);
+  color: var(--global-text-color);
+}
+
+a code {
+  color: inherit;
+}
+
+.post-header {
+  margin-bottom: 2rem;
+
+  .post-title {
+    margin-bottom: 0.375rem;
+  }
+
+  .desc,
+  .post-description {
+    margin-bottom: 0;
+    color: var(--global-text-color-light);
+    font-size: 1rem;
+    text-wrap: balance;
+  }
+
+  a {
+    color: inherit;
+
+    &:hover {
+      color: var(--global-theme-color);
+    }
+  }
+}
+
+article {
+  h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+}
+
+/* Links in running text carry a faint underline, so they do not rely on colour alone. */
+article p a,
+article li > a,
+article td a,
+.post-header a {
+  text-decoration: underline 1px color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:focus-visible,
+.btn:focus-visible,
+.bibsearch-form-input:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}
+
+::highlight(search) {
+  background-color: var(--px-3);
+  color: var(--global-text-color);
+}
+
+/* Navigation bar. Its height must stay 57px: the gem reserves that much above the page. */
+.navbar {
+  min-height: 57px;
+  padding: 0;
+  opacity: 1;
+
+  > .container {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .navbar-brand {
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .nav-link {
+    position: relative;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+.navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
+  font-weight: 500;
+  color: var(--global-text-color);
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    background-color: var(--px-accent);
+  }
+}
+
+#search-toggle .nav-link {
+  color: var(--global-text-color-light);
+  font-size: 0.8125rem;
+}
+
+#light-toggle {
+  color: var(--global-text-color-light);
+  font-size: 0.9375rem;
+
+  .fa-half-sun-moon::before,
+  .fa-half-sun-moon::after {
+    color: inherit;
+  }
+}
+
+#search-toggle:hover .nav-link,
+#light-toggle:hover {
+  color: var(--global-hover-color);
+}
+
+@media (min-width: 576px) {
+  .navbar .navbar-menu-list {
+    align-items: center;
+  }
+
+  #light-toggle {
+    margin-right: -0.5rem;
+    transform: none;
+  }
+}
+
+/* Between the mobile menu and the full bar everything still has to fit on one line. */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .navbar {
+    .navbar-brand {
+      margin-right: 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    .navbar-nav .nav-link {
+      padding-right: 0.3125rem;
+      padding-left: 0.3125rem;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+/* Below the full bar, show only the magnifier; the shortcut itself is a bare text node. */
+@media (max-width: 767.98px) {
+  #search-toggle .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    font-size: 0;
+
+    i {
+      font-size: 0.875rem;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .navbar {
+    .navbar-toggler {
+      margin-right: -0.75rem;
+      padding: 0.75rem;
+    }
+
+    .navbar-menu-list {
+      padding: 0.25rem 0 0.75rem;
+    }
+
+    .nav-link {
+      padding: 0.5rem 0;
+      font-size: 1rem;
+    }
+  }
+
+  #search-toggle .nav-link,
+  #light-toggle {
+    width: 2.5rem;
+    height: 2.5rem;
+    justify-content: flex-start;
+  }
+
+  #search-toggle .nav-link i,
+  #light-toggle {
+    font-size: 1rem;
+  }
+
+  .navbar.navbar-light .navbar-nav .nav-item.active > .nav-link::after {
+    bottom: calc(50% - 2px);
+    left: calc(100% + 0.5rem);
+  }
+}
+
+progress {
+  color: var(--px-control);
+}
+
+progress::-webkit-progress-value {
+  background-color: var(--px-control);
+}
+
+progress::-moz-progress-bar {
+  background-color: var(--px-control);
+}
+
+/* Home page. The layout's nested wrappers are dissolved into one grid, so that the portrait
+   can stand beside the name and the terrain band can span the page. Everything stays in
+   flow: the text row takes the spare height, which pushes the band to the bottom of a tall
+   window and never lets it overlap the text. */
+body:has(.terrain) {
+  > [role="main"] {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    /* Closes the footer's own 3rem top margin, which cannot be overridden. */
+    margin-bottom: -3rem;
+    padding: 0;
+  }
+
+  .post {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: minmax(15px, 1fr) minmax(0, calc(var(--max-content-width) - 30px)) minmax(15px, 1fr);
+  }
+
+  article,
+  .clearfix,
+  .home-intro {
+    display: contents;
+  }
+
+  .clearfix::after {
+    content: none;
+  }
+
+  .post-header {
+    grid-row: 1;
+    grid-column: 2;
+    margin-bottom: 1.5rem;
+  }
+
+  .portrait-block {
+    grid-row: 2;
+    grid-column: 2;
+    margin-bottom: 1.5rem;
+  }
+
+  .home-text {
+    grid-row: 3;
+    grid-column: 2;
+    padding-bottom: 2rem;
+  }
+
+  .terrain {
+    grid-row: 4;
+    grid-column: 1 / -1;
+  }
+
+  #back-to-top {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  body:has(.terrain) {
+    .post {
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: minmax(15px, 1fr) minmax(0, calc(var(--max-content-width) - 230px)) 200px minmax(15px, 1fr);
+    }
+
+    .post-header,
+    .home-text {
+      padding-right: clamp(2rem, 6vw, 4.5rem);
+    }
+
+    .portrait-block {
+      grid-row: 1 / span 2;
+      grid-column: 3;
+      margin-top: 0.5rem;
+    }
+
+    .home-text {
+      grid-row: 2;
+    }
+
+    .terrain {
+      grid-row: 3;
+    }
+  }
+}
+
+.portrait-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: flex-end;
+
+  address {
+    flex: 1 1 8rem;
+    margin: 0;
+    color: var(--global-text-color-light);
+    font-size: 0.8125rem;
+    font-style: normal;
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 640px) {
+  .portrait-block {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+
+    address {
+      flex: none;
+    }
+  }
+}
+
+.portrait {
+  position: relative;
+  display: block;
+  width: 200px;
+  height: 250px;
+  cursor: pointer;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 200px;
+    height: 250px;
+  }
+}
+
+.portrait-dither {
+  image-rendering: pixelated;
+}
+
+.portrait-photo {
+  opacity: 0;
+}
+
+.portrait-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+
+  &:checked ~ .portrait-photo,
+  &:focus-visible ~ .portrait-photo {
+    opacity: 1;
+  }
+
+  &:focus-visible ~ .portrait-photo {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
+  }
+}
+
+@media (hover: hover) {
+  .portrait:hover .portrait-photo {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-photo {
+    transition: opacity 0.35s ease;
+  }
 }
 
 .social .contact-icons {
-  font-size: 2rem;
+  display: flex;
+  gap: 0.25rem;
+  margin-left: -0.625rem;
+  font-size: 1.375rem;
 
   a {
-    margin: 0 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.625rem;
+    height: 2.625rem;
 
-    img {
-      width: 1.8rem;
-      height: 1.8rem;
-      margin-bottom: 0.5rem;
-    }
-
-    svg {
-      width: 1.8rem;
-      height: 2rem;
-      margin-bottom: 0.25rem;
+    i::before {
+      color: var(--global-text-color-light);
     }
   }
 }
 
-/* Site override: compact cards on the model gallery page. */
-.projects .card .card-title {
-  font-size: 1.15rem;
-  line-height: 1.35;
+.terrain {
+  width: 100%;
+  height: clamp(176px, 32svh, 304px);
+  overflow: hidden;
+
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+  }
 }
 
-.projects .card .card-text {
-  font-size: 0.9rem;
+@media (max-width: 767.98px) {
+  .terrain {
+    height: 168px;
+  }
+}
+
+/* Model gallery: one row per model. */
+.model-list {
+  margin: 2rem 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--global-divider-color);
+  list-style: none;
+}
+
+.model-row {
+  padding: 1rem 0;
+  border-top: 1px solid var(--global-divider-color);
+  text-wrap: pretty;
+
+  a {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-decoration-color: transparent;
+  }
+
+  p {
+    margin: 0.125rem 0 0;
+    color: var(--global-text-color-light);
+  }
+}
+
+/* Publications and favorite papers */
+.publications {
+  h2.bibliography {
+    margin-top: 2.5rem;
+    margin-bottom: 1.25rem;
+    padding-top: 0.75rem;
+    color: var(--global-text-color-light);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: left;
+  }
+
+  ol.bibliography li {
+    margin-bottom: 1.75rem;
+
+    .title {
+      font-weight: 500;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+
+    .author,
+    .periodical {
+      margin-top: 0.125rem;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .author {
+      a {
+        border-bottom: 0;
+        color: inherit;
+        text-decoration: underline 1px var(--px-control);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+          color: var(--global-theme-color);
+          text-decoration-color: currentColor;
+        }
+      }
+
+      > em {
+        border-bottom: 0;
+        font-weight: 500;
+      }
+    }
+
+    .periodical,
+    .periodical em {
+      color: var(--global-text-color-light);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-top: 0.5rem;
+
+      a.btn {
+        margin: 0;
+        padding: 0.125rem 0.625rem;
+        border-color: var(--global-divider-color);
+        border-radius: 2px;
+        color: var(--global-text-color-light);
+        font-size: 0.8125rem;
+
+        &:hover {
+          border-color: currentColor;
+          color: var(--global-theme-color);
+          text-decoration: none;
+        }
+      }
+    }
+
+    .hidden {
+      text-align: left;
+
+      p {
+        margin: 0.75rem 1rem;
+        line-height: 1.6;
+      }
+
+      pre {
+        margin: 0;
+        padding: 0.75rem 1rem;
+        background: none;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+      }
+
+      .highlight {
+        margin: 0;
+        background: none;
+
+        /* Two greys instead of the syntax themes' colours */
+        span {
+          color: var(--global-text-color);
+          font-weight: 400;
+          text-decoration: none;
+        }
+
+        .na,
+        .nc,
+        .p {
+          color: var(--global-text-color-light);
+        }
+      }
+    }
+
+    div.abstract.hidden {
+      border: 0;
+    }
+
+    .hidden.open,
+    div.abstract.hidden.open {
+      margin-top: 0.75rem;
+      border: 1px solid var(--global-divider-color);
+      border-radius: 2px;
+      background-color: var(--global-card-bg-color);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publications ol.bibliography li .hidden {
+    transition: none;
+  }
+}
+
+/* Search: the publications filter and the site-wide dialog */
+.bibsearch-form-input {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-color: var(--px-control);
+  border-radius: 2px;
+  box-shadow: none;
+
+  &::placeholder {
+    color: var(--global-text-color-light);
+    opacity: 1;
+  }
+}
+
+ninja-keys {
+  /* The dialog paints itself with the page colour; give it the panel colour instead. */
+  --global-bg-color: var(--global-card-bg-color);
+  --ninja-font-family: var(--font-sans);
+  --ninja-text-color: var(--global-text-color);
+  --ninja-secondary-text-color: var(--global-text-color-light);
+  --ninja-group-text-color: var(--global-text-color-light);
+  --ninja-placeholder-color: var(--global-text-color-light);
+  --ninja-secondary-background-color: var(--global-divider-color);
+  --ninja-selected-background: var(--global-code-bg-color);
+  --ninja-selected-text-color: var(--global-text-color);
+  --ninja-footer-background: var(--global-card-bg-color);
+  --ninja-separate-border: 1px solid var(--global-divider-color);
+  --ninja-modal-shadow: 0 0 0 1px var(--px-control);
+  --ninja-overflow-background: rgba(28, 27, 26, 0.2);
+}
+
+html[data-theme="dark"] ninja-keys {
+  --ninja-overflow-background: rgba(0, 0, 0, 0.4);
+}
+
+/* News */
+.news th {
+  padding-left: 0;
+  color: var(--global-text-color-light);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Footer: one quiet line at the end of the page */
+footer.sticky-bottom {
+  padding: 1.25rem 0 1.5rem;
+  border-top: 0;
+  font-size: 0.8125rem;
+
+  .container {
+    color: var(--global-text-color-light);
+    text-align: left;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline 1px var(--global-divider-color);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--global-theme-color);
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+:root #back-to-top {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 2px;
+  box-shadow: none;
+
+  svg {
+    margin: 0;
+  }
+}
+
+/* 404: five squares stepping down to a minimum */
+.descent {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  margin-bottom: 2rem;
+
+  span {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background-color: var(--px-2);
+  }
+
+  span:nth-child(1) {
+    top: 0;
+    left: 0;
+    background-color: var(--px-3);
+  }
+
+  span:nth-child(2) {
+    top: 24px;
+    left: 12px;
+  }
+
+  span:nth-child(3) {
+    top: 42px;
+    left: 24px;
+  }
+
+  span:nth-child(4) {
+    top: 54px;
+    left: 36px;
+    background-color: var(--px-1);
+  }
+
+  span:nth-child(5) {
+    top: 60px;
+    left: 48px;
+    background-color: var(--px-accent);
+  }
 }
