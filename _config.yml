@@ -198,6 +198,9 @@ collections:
   models: # Model Gallery: one page per notebook in _models/
     output: true
     permalink: /gallery/:name/
+  questions: # Q&A with AI models: one plain page per question in _questions/
+    output: true
+    permalink: /questions/:name/
   teachings:
     output: true
 
