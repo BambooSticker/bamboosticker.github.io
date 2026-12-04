@@ -540,9 +540,11 @@ body:has(.terrain) {
   }
 }
 
+/* terrain.js draws a scene 110 cells high; --cell is the size of one cell in px. */
 .terrain {
+  --cell: 3;
   width: 100%;
-  height: clamp(176px, 32svh, 304px);
+  height: calc(var(--cell) * 110px);
   overflow: hidden;
 
   canvas {
@@ -551,9 +553,15 @@ body:has(.terrain) {
   }
 }
 
+@media (min-width: 1200px) and (min-height: 1020px) {
+  .terrain {
+    --cell: 4;
+  }
+}
+
 @media (max-width: 767.98px) {
   .terrain {
-    height: 168px;
+    --cell: 2;
   }
 }
 
