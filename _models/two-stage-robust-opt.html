@@ -1,0 +1,320 @@
+---
+layout: null
+title: "Two-stage robust optimization"
+description: "column-and-constraint generation for a robust location–transportation problem"
+img: assets/img/gallery/two_stage_robust_opt.jpg
+importance: 2
+github: https://github.com/BambooSticker/Model-Gallery/blob/main/two_stage_robust_opt.ipynb
+permalink: /gallery/two-stage-robust-opt/
+---
+{% raw %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-Stage Robust Optimization · Zhe Li</title>
+<meta name="description" content="A reproduction of the column-and-constraint generation algorithm of Zeng and Zhao (2013) for two-stage robust optimization, with an interactive plot of the uncertainty set.">
+{% endraw %}<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="icon" href="{{ 'assets/img/favicon-squirtle.png' | relative_url }}">{% raw %}
+<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+/* Same style as planning-horizon.html: black, white and neutral greys throughout, plots included.
+   Line style: solid for visible edges of the polyhedron, dashed for hidden ones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#e8e8e8);--mute:light-dark(#595959,#a8a8a8);--rule:light-dark(#d9d9d9,#3a3a3a);--panel:light-dark(#f5f5f5,#242424)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.read{max-width:760px;margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,30px);margin:34px 0 12px}
+h3{font-size:18.5px;margin:30px 0 8px;display:flex;gap:12px;align-items:baseline}
+h3 .n{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--bg);background:var(--ink);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+p{margin:0 0 14px}
+a{color:var(--ink)}
+.back{margin:0 0 20px;font-size:15px}
+.back a{text-decoration:none}
+.back a:hover{text-decoration:underline}
+.dek{font-size:18.5px;color:var(--mute);margin-bottom:8px}
+.prob{border-block:2px solid var(--ink);padding:6px 0;margin:10px 0 16px}
+mjx-container[display="true"]{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+ol{padding-left:22px}
+li{margin-bottom:10px}
+.box{border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;background:var(--panel)}
+.box p:last-child{margin:0}
+.lab{background:var(--panel);border-block:1px solid var(--rule)}
+.lab h2{margin-top:0}
+.ctl{display:grid;grid-template-columns:auto minmax(200px,420px);gap:6px 36px;align-items:end;justify-content:start;margin:0 0 12px}
+.seg{border:0;margin:0;padding:0;display:flex}
+.seg legend{font-size:14.5px;font-weight:500;padding:0;margin-bottom:4px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;width:56px;height:40px;border:1px solid var(--ink);font-weight:500}
+.seg label:first-of-type span{border-radius:6px 0 0 6px;border-right:0}
+.seg label:last-of-type span{border-radius:0 6px 6px 0}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.ctl .sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.sw.r{width:16px;height:16px;border:1.8px solid var(--ink);border-radius:50%}
+.sw.o{width:8px;height:8px;border:0;border-radius:50%;background:var(--ink)}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px}
+.card h4{margin:0 0 2px;font:500 15px 'IBM Plex Sans',sans-serif}
+.card h4 span{color:var(--mute);font-weight:400}
+.fig{position:relative;height:370px}
+#gD{cursor:grab;touch-action:pan-y}
+#gD:active{cursor:grabbing}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lbl{fill:var(--ink);font-weight:500}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .zero{stroke:var(--mute);stroke-width:1}
+svg .face{fill:var(--ink);fill-opacity:.05}
+svg .edge{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+svg .hid{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4}
+svg .ring{fill:none;stroke:var(--ink);stroke-width:1.8}
+svg .pt{fill:var(--ink)}
+svg .dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
+.tbl{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead tr:last-child th{border-bottom:1.5px solid var(--ink)}
+.sym th,.sym td{text-align:left}
+.sym td:nth-child(2){white-space:normal}
+.sym tr:has(+.sep) td{border-bottom-color:var(--ink)}
+.nb{white-space:nowrap}
+.tbl+h2{margin-top:40px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.fig{height:340px}th,td{padding-inline:8px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="read">
+  <p class="back"><a href="{% endraw %}{{ '/gallery/' | relative_url }}{% raw %}">← Model gallery</a></p>
+  <h1>Two-stage robust optimization</h1>
+  <p class="dek">A reproduction of the column-and-constraint generation (C&amp;CG) algorithm of <a href="https://doi.org/10.1016/j.orl.2013.05.003">Zeng and Zhao (2013)</a> for two-stage <a href="https://en.wikipedia.org/wiki/Robust_optimization">robust optimization</a>, applied to their location–transportation problem.</p>
+ </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+ <div class="read">
+  <h2>The problem</h2>
+  <p>We decide which facilities to open and how much capacity to install before customer demand is known. Once the demand is realized, we ship from the facilities to the customers at the lowest cost. The first-stage decision should minimize the total cost under the worst demand in an uncertainty <span class="nb">set \(\mathcal D\).</span></p>
+  <div class="prob">
+   \[ \min_{(y,z)\in\mathcal S_y}\ \sum_{i\in\mathcal I}f_iy_i+\sum_{i\in\mathcal I}a_iz_i+\underbrace{\max_{d\in\mathcal D}\ \min_{x\in\mathcal S_x(d;\,y,z)}\ \sum_{i\in\mathcal I}\sum_{j\in\mathcal J}c_{ij}x_{ij}}_{\text{worst-case recourse cost}} \]
+  </div>
+  <p>The case study has three facility sites and three customers, with the data of Zeng and Zhao (2013).</p>
+  <div class="tbl">
+   <table class="sym">
+    <thead><tr><th>Symbol</th><th>Meaning</th><th>Case study</th></tr></thead>
+    <tbody>
+     <tr><td>\(i\in\mathcal I\)</td><td>Facility sites</td><td>\(\{1,2,3\}\)</td></tr>
+     <tr><td>\(j\in\mathcal J\)</td><td>Customers</td><td>\(\{1,2,3\}\)</td></tr>
+     <tr><td>\(f_i\)</td><td>Fixed cost of opening site \(i\)</td><td>\((400,\,414,\,326)\)</td></tr>
+     <tr><td>\(a_i\)</td><td>Unit cost of installing capacity</td><td>\((18,\,25,\,20)\)</td></tr>
+     <tr><td>\(K_i\)</td><td>Maximum capacity at site \(i\)</td><td>\(800\) for all \(i\)</td></tr>
+     <tr><td>\(c_{ij}\)</td><td>Unit transportation cost, site \(i\) to customer \(j\)</td><td>\(\begin{pmatrix}22&33&24\\33&23&30\\20&25&27\end{pmatrix}\)</td></tr>
+     <tr><td>\(\bar d_j\)</td><td>Nominal demand</td><td>\((206,\,274,\,220)\)</td></tr>
+     <tr><td>\(\tilde d_j\)</td><td>Maximum increase in demand</td><td>\((40,\,40,\,40)\)</td></tr>
+     <tr><td>\(\Gamma_1,\Gamma_2\)</td><td>Uncertainty budgets</td><td>\(1.8,\ 1.2\)</td></tr>
+     <tr class="sep"><td>\(y_i\in\{0,1\}\)</td><td>First stage: open site \(i\) or not</td><td></td></tr>
+     <tr><td>\(z_i\ge0\)</td><td>First stage: capacity installed at site \(i\)</td><td></td></tr>
+     <tr><td>\(x_{ij}\ge0\)</td><td>Second stage: quantity shipped from \(i\) to \(j\)</td><td></td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <h2>Feasible sets</h2>
+  <p><strong>Uncertainty set.</strong> Each demand can rise above its nominal value, and the budgets \(\Gamma_1\) and \(\Gamma_2\) limit how much the demands can rise together:</p>
+  \[ \mathcal D=\Big\{d\in\mathbb R^3_+:\ \begin{aligned}&d_j=\bar d_j+g_j\tilde d_j,\quad 0\le g_j\le1\quad\forall j,\\ &g_1+g_2+g_3\le\Gamma_1,\quad g_1+g_2\le\Gamma_2\end{aligned}\Big\}. \]
+  <p>With three customers, \(\mathcal D\) is a polyhedron that we can draw in three dimensions. Its faces follow from the limits on \(g\). For example, \(g_1+g_2+g_3\le1.8\) gives</p>
+  \[ \begin{aligned} d_1+d_2+d_3&=(206+40g_1)+(274+40g_2)+(220+40g_3)\\ &=700+40\,(g_1+g_2+g_3)\\ &\le700+40\cdot1.8=772. \end{aligned} \]
+  <p><strong>First stage.</strong> Capacity can be installed only at open sites. The total capacity must also cover the largest total demand in \(\mathcal D\), which is the 772 we just found:</p>
+  \[ \mathcal S_y=\Big\{(y,z)\in\{0,1\}^3\times\mathbb R^3_+:\ z_i\le K_iy_i\ \ \forall i,\quad \sum_{i}z_i\ge\max_{d\in\mathcal D}\sum_jd_j\Big\}. \]
+  <p>The last constraint gives <strong>relatively complete recourse</strong>: every first-stage decision in \(\mathcal S_y\) has a feasible shipping plan for every \(d\in\mathcal D\).</p>
+  <p><strong>Second stage.</strong> For a realized demand \(d\), shipments respect the installed capacities and meet the demand:</p>
+  \[ \mathcal S_x(d;y,z)=\Big\{x\in\mathbb R^{3\times3}_+:\ \sum_jx_{ij}\le z_i\ \ \forall i,\quad \sum_ix_{ij}\ge d_j\ \ \forall j\Big\}. \]
+
+  <h2>Master problem</h2>
+  <p>The original problem has three nested levels, min–max–min, which a solver cannot handle directly. We rewrite it as a single minimization with finitely many constraints, one step at a time.</p>
+
+  <h3><span class="n">1</span>Name the recourse cost</h3>
+  <p>For a fixed first-stage decision and a fixed demand, let \(\phi\) be the cost of the best shipping plan:</p>
+  \[ \phi(d;y,z)=\min_{x\in\mathcal S_x(d;\,y,z)}\ \sum_{i,j}c_{ij}x_{ij}. \]
+  <p>The original problem is then</p>
+  \[ \min_{(y,z)\in\mathcal S_y}\ \sum_if_iy_i+\sum_ia_iz_i+\max_{d\in\mathcal D}\ \phi(d;y,z). \]
+
+  <h3><span class="n">2</span>Replace the max with an upper bound</h3>
+  <p>A number \(\eta\) is at least as large as the maximum exactly when it is at least as large as every value:</p>
+  \[ \eta\ge\max_{d\in\mathcal D}\phi(d;y,z)\quad\Longleftrightarrow\quad\eta\ge\phi(d;y,z)\ \ \forall\,d\in\mathcal D. \]
+  <p>The maximum itself is the smallest such number, so the max operator becomes a minimization over \(\eta\):</p>
+  \[ \max_{d\in\mathcal D}\phi(d;y,z)=\min_{\eta}\ \big\{\eta:\ \eta\ge\phi(d;y,z)\ \ \forall\,d\in\mathcal D\big\}. \]
+  <p>This is the <strong>epigraph</strong> form, and \(\eta\) is the epigraph variable.</p>
+
+  <h3><span class="n">3</span>Merge the two minimizations</h3>
+  <p>Now the outer problem minimizes over \((y,z)\) and the inner one over \(\eta\). Two nested minimizations are one joint minimization:</p>
+  \[ \begin{aligned} \min_{(y,z)\in\mathcal S_y,\,\eta}\quad&\sum_if_iy_i+\sum_ia_iz_i+\eta\\ \text{s.t.}\quad&\eta\ge\min_{x\in\mathcal S_x(d;\,y,z)}\sum_{i,j}c_{ij}x_{ij}\quad\forall\,d\in\mathcal D. \end{aligned} \]
+  <p>Nothing is lost here. The objective pushes \(\eta\) down until it touches the largest recourse cost, so at the optimum \(\eta\) equals the worst case.</p>
+
+  <h3><span class="n">4</span>Drop the inner min</h3>
+  <p>Each constraint still contains a minimization over \(x\). The cheapest shipping plan costs at most \(\eta\) exactly when some feasible plan does:</p>
+  \[ \eta\ge\min_{x\in\mathcal S_x(d;\,y,z)}\sum_{i,j}c_{ij}x_{ij}\quad\Longleftrightarrow\quad\exists\,x\in\mathcal S_x(d;y,z):\ \eta\ge\sum_{i,j}c_{ij}x_{ij}. \]
+  <p>So we can remove the min and let the master problem choose \(x\) itself, with a separate plan for each demand, because the shipments are decided after the demand is known.</p>
+  <div class="box"><p>The two operators turn into different things. The <strong>max</strong> over \(d\) becomes <strong>“for all \(d\)”</strong>, which adds constraints. The <strong>min</strong> over \(x\) becomes <strong>“there exists an \(x\)”</strong>, which adds variables.</p></div>
+
+  <h3><span class="n">5</span>Keep only the extreme points</h3>
+  <p>The constraint must still hold for infinitely many \(d\in\mathcal D\), but a worst-case demand always lies at an extreme point of the polytope \(\mathcal D\), so the infinite domain reduces to a finite set of vertices. The master problem starts with a few of them, \(d^1,\dots,d^k\), each with its own plan \(x^l\):</p>
+  \[ \begin{aligned} \min_{(y,z)\in\mathcal S_y,\,\eta,\,x}\quad&\sum_if_iy_i+\sum_ia_iz_i+\eta\\ \text{s.t.}\quad&\eta\ge\sum_{i,j}c_{ij}x^l_{ij},\quad x^l\in\mathcal S_x(d^l;y,z)\quad\forall\,l=1,\dots,k. \end{aligned} \]
+  <p>This is the master problem. It leaves out some of the extreme points, so its optimal value is a lower bound. The list grows one extreme point at a time: in each iteration, the subproblem finds the worst extreme point for the current decision, and we append it to the master problem.</p>
+
+  <h2>Subproblem</h2>
+  <p>For the first-stage decision \((\hat y,\hat z)\) from the master problem, the subproblem finds the demand with the highest recourse cost. This demand is an extreme point of \(\mathcal D\), so each subproblem gives one vertex:</p>
+  \[ \mathcal Q(\hat z)=\max_{d\in\mathcal D}\ \min_{x\in\mathcal S_x(d;\,\hat y,\hat z)}\ \sum_{i,j}c_{ij}x_{ij}. \]
+  <p>The inner problem is linear, so we can replace it with its optimality (KKT) conditions, where \(\pi_i\) and \(\lambda_j\) are the duals of the capacity and demand constraints:</p>
+  \[ \begin{aligned} \max_{d,\,x,\,\pi,\,\lambda}\quad&\sum_{i,j}c_{ij}x_{ij}\\ \text{s.t.}\quad&d\in\mathcal D,\quad x\in\mathcal S_x(d;\hat y,\hat z),\\ &\lambda_j-\pi_i\le c_{ij},\quad \pi_i,\lambda_j\ge0&&\forall i,j,\\ &x_{ij}\,(c_{ij}-\lambda_j+\pi_i)=0&&\forall i,j,\\ &\textstyle\lambda_j\,\big(\sum_ix_{ij}-d_j\big)=0&&\forall j,\\ &\textstyle\pi_i\,\big(\hat z_i-\sum_jx_{ij}\big)=0&&\forall i. \end{aligned} \]
+  <p>Each product is then linearized with a binary variable and a big-\(M\) constant. For the first one, with \(\alpha_{ij}\in\{0,1\}\),</p>
+  \[ x_{ij}\le M\alpha_{ij},\qquad c_{ij}-\lambda_j+\pi_i\le M(1-\alpha_{ij}), \]
+  <p>which makes the subproblem a mixed-integer linear program. The first-stage cost of \((\hat y,\hat z)\) plus \(\mathcal Q(\hat z)\) is the true worst-case cost of that decision, so it is an upper bound. The original paper and its supplementary material give more details on both formulations.</p>
+
+  <h2>Column-and-constraint generation</h2>
+  <p>Start with the nominal demand as the only scenario, \(d^1=\bar d\), which is itself an extreme point of \(\mathcal D\) (all \(g_j=0\)), and repeat:</p>
+  <h3><span class="n">1</span>Solve the master problem</h3>
+  <p>This gives a candidate first-stage decision and the lower bound.</p>
+  <h3><span class="n">2</span>Solve the subproblem</h3>
+  <p>This gives one extreme point, the worst demand for that decision. Update the upper bound if the new one is lower.</p>
+  <h3><span class="n">3</span>Compare the bounds</h3>
+  <p>If they are equal (within \(10^{-4}\)), stop. Otherwise, append this extreme point to the master problem as the new scenario \(d^{k+1}\), with its own variables \(x^{k+1}\) (the columns) and constraints, and return to step 1. The master problem grows by one extreme point per iteration. There are finitely many extreme points, so this ends after finitely many iterations.</p>
+ </div>
+</main>
+
+<section class="band lab" aria-label="Solution of the case study">
+ <div class="read">
+  <h2>The case study converges in two iterations</h2>
+  <p>Choose an iteration to see which demand the subproblem finds. Drag the polyhedron or use the slider to turn it.</p>
+  <div class="ctl">
+   <fieldset class="seg"><legend>Iteration</legend><label><input type="radio" name="it" value="0" checked><span>1</span></label><label><input type="radio" name="it" value="1"><span>2</span></label></fieldset>
+   <div class="sl"><label for="sR"><span>Turn the polyhedron</span><output id="oR"></output></label><input type="range" id="sR" min="-180" max="180" step="1" value="28"></div>
+  </div>
+  <div class="legend" aria-hidden="true">
+   <span><i class="sw o"></i>Scenario in the master problem</span>
+   <span><i class="sw r"></i>Worst demand found by the subproblem</span>
+  </div>
+  <div class="card"><h4>Uncertainty set \(\mathcal D\) <span>and its 12 extreme points</span></h4><div class="fig"><svg id="gD" role="img" aria-label="The uncertainty set as a three-dimensional polyhedron with twelve extreme points; the nominal demand (206, 274, 220) and the worst demand (206, 314, 252) are labeled"></svg></div></div>
+  <p class="note" id="cap"></p>
+  <div class="tbl">
+   <table class="res">
+    <thead><tr><th></th><th>Iteration 1</th><th>Iteration 2</th></tr></thead>
+    <tbody>
+     <tr><td>Open facilities</td><td>1 and 3</td><td>1 and 3</td></tr>
+     <tr><td>Capacities \(\hat z\)</td><td>(292, 0, 480)</td><td>(458, 0, 314)</td></tr>
+     <tr><td>First-stage cost</td><td>15,582</td><td>15,250</td></tr>
+     <tr><td>Estimate \(\eta\)</td><td>16,250</td><td>18,430</td></tr>
+     <tr><td><strong>Lower bound</strong></td><td><strong>31,832</strong></td><td><strong>33,680</strong></td></tr>
+     <tr><td>Worst demand</td><td>(206, 314, 252)</td><td>(206, 314, 252)</td></tr>
+     <tr><td>Worst-case recourse cost \(\mathcal Q(\hat z)\)</td><td>18,098</td><td>18,430</td></tr>
+     <tr><td><strong>Upper bound</strong></td><td><strong>33,680</strong></td><td><strong>33,680</strong></td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="note">The optimal capacities are not unique: other splits of the 772 units between facilities 1 and 3 give the same optimal value. Both splits in the table have a worst-case total cost of 33,680, so the first decision is already optimal, and the second iteration proves it.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="read">
+  <h2 style="margin-top:0">Takeaways</h2>
+  <ol>
+   <li><strong>C&amp;CG is extremely efficient for two-stage robust optimization.</strong> In this case study, it converges in only two iterations.</li>
+   <li><strong>C&amp;CG exploits a key property of polyhedral uncertainty sets: a worst case always lies at one of the extreme points.</strong> The algorithm solves the master problem for a candidate first-stage decision, passes it to the subproblem to identify a worst-case extreme point, and adds this realization back to the master problem. It continues until the optimality gap reaches zero, which means the worst realization has been found.</li>
+  </ol>
+  <p>One beautiful thing about linear problems is that we can turn an infinite, continuous search into a finite search over extreme points, as the simplex algorithm already does.</p>
+  <h2>Reference</h2>
+  <p>Zeng, B., &amp; Zhao, L. (2013). Solving two-stage robust optimization problems using a column-and-constraint generation method. <em>Operations Research Letters</em>, 41(5), 457–461. <a href="https://doi.org/10.1016/j.orl.2013.05.003">https://doi.org/10.1016/j.orl.2013.05.003</a></p>
+ </div>
+</section>
+
+<footer class="band"><div class="read">By <a href="{% endraw %}{{ '/' | relative_url }}{% raw %}">Zhe Li</a>. The algorithm and the case study are from Zeng and Zhao (2013). The code is in the <a href="{% endraw %}{{ page.github }}{% raw %}">original notebook</a> on GitHub.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nom=[206,274,220],dev=40;
+/* faces n.g<=b of the uncertainty set, in g coordinates */
+const F=[[[1,1,1],1.8],[[1,1,0],1.2],[[1,0,0],1],[[0,1,0],1],[[0,0,1],1],[[-1,0,0],0],[[0,-1,0],0],[[0,0,-1],0]];
+const V=[[0,0,0],[0,0,1],[0,.8,1],[0,1,0],[0,1,.8],[.2,1,0],[.2,1,.6],[.8,0,1],[1,0,0],[1,0,.8],[1,.2,0],[1,.2,.6]];
+const dem=V.map(g=>g.map((v,j)=>Math.round(nom[j]+dev*v)));
+/* extreme points (indices into V) in the master problem, and the one the subproblem finds */
+const IT=[{sc:[0],worst:4},{sc:[0,4],worst:4}];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const tight=V.map(v=>F.map(([n,b],i)=>Math.abs(dot(n,v)-b)<1e-9?i:-1).filter(i=>i>=0));
+const E=[];for(let i=0;i<V.length;i++)for(let j=0;j<i;j++){const s=tight[i].filter(f=>tight[j].includes(f));if(s.length===2)E.push([i,j,s])}
+const mean=ids=>[0,1,2].map(k=>ids.reduce((s,i)=>s+V[i][k],0)/ids.length);
+const C=mean(V.map((_,i)=>i));
+const st={k:0,az:28,el:20};
+const tri=d=>`(${d.join(', ')})`;
+function drawD(){
+ const s=$('gD'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const a=st.az*Math.PI/180,e=st.el*Math.PI/180,it=IT[st.k];
+ /* orthographic view: right, up and toward-the-viewer directions */
+ const r=[-Math.sin(a),Math.cos(a),0],t=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)],u=[-Math.sin(e)*Math.cos(a),-Math.sin(e)*Math.sin(a),Math.cos(e)];
+ const k=Math.min(W/2.5,H/2.2),P=g=>{const q=sub(g,C);return[W/2+k*dot(q,r),H/2+16-k*dot(q,u)]};
+ const pt=p=>p[0].toFixed(1)+' '+p[1].toFixed(1),vis=F.map(([n])=>dot(n,t)>1e-6);
+ let o='';
+ F.forEach(([n],f)=>{if(!vis[f])return;
+  const ids=V.map((_,i)=>i).filter(i=>tight[i].includes(f)),c=P(mean(ids));
+  ids.sort((i,j)=>{const p=P(V[i]),q=P(V[j]);return Math.atan2(p[1]-c[1],p[0]-c[0])-Math.atan2(q[1]-c[1],q[0]-c[0])});
+  o+=`<path class="face" d="M${ids.map(i=>pt(P(V[i]))).join('L')}Z"/>`});
+ for(const[i,j,f]of E){const p=P(V[i]),q=P(V[j]);o+=`<line class="${f.some(x=>vis[x])?'edge':'hid'}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`}
+ for(let j=0;j<3;j++){const g=[0,0,0],h=[0,0,0];g[j]=1;h[j]=1.28;const p=P(g),q=P(h),L=Math.hypot(q[0]-p[0],q[1]-p[1]);
+  if(L<6)continue;const ux=(q[0]-p[0])/L,uy=(q[1]-p[1])/L;
+  o+=`<line class="zero" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/><path class="zero" fill="none" d="M${q[0]-6*ux-3.5*uy} ${q[1]-6*uy+3.5*ux}L${pt(q)}L${q[0]-6*ux+3.5*uy} ${q[1]-6*uy-3.5*ux}"/><text class="lbl" x="${q[0]+12*ux}" y="${q[1]+12*uy+4}" text-anchor="middle">d<tspan dy="3" font-size="9">${j+1}</tspan></text>`}
+ const c0=P(C);
+ V.forEach((v,i)=>{const p=P(v),on=it.sc.includes(i),w=it.worst===i;
+  if(w)o+=`<circle class="ring" cx="${p[0]}" cy="${p[1]}" r="9"/>`;
+  o+=`<circle class="${on?'dot':'pt'}" cx="${p[0]}" cy="${p[1]}" r="${on?5:2.4}"/>`;
+});
+ /* label the key points with their demands, on the outer side, or toward the middle when the point is behind the polyhedron */
+ for(const i of new Set([...it.sc,it.worst])){const p=P(V[i]),back=!tight[i].some(f=>vis[f]),sd=(p[0]>=c0[0])!==back?1:-1;o+=`<text class="lbl" x="${p[0]+14*sd}" y="${p[1]-(i===0?-18:8)}" text-anchor="${sd>0?'start':'end'}">${tri(dem[i])}</text>`}
+ s.innerHTML=o;
+}
+function render(){
+ $('oR').textContent=String(st.az).replace('-','−')+'°';
+ drawD();
+ $('cap').textContent=st.k===0?'Iteration 1. The master problem knows only the nominal demand, (206, 274, 220). For its decision, the subproblem finds the worst extreme point, (206, 314, 252).':'Iteration 2. The worst extreme point from iteration 1 is now in the master problem. The subproblem finds the same point again, so the bounds meet and the algorithm stops.';
+}
+document.querySelectorAll('input[name=it]').forEach(e=>e.addEventListener('change',()=>{st.k=+e.value;render()}));
+$('sR').addEventListener('input',e=>{st.az=+e.target.value;render()});
+let drag=null;const gD=$('gD');
+gD.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:st.az,el:st.el};gD.setPointerCapture(e.pointerId)});
+gD.addEventListener('pointermove',e=>{if(!drag)return;
+ st.az=((Math.round(drag.az-(e.clientX-drag.x)*.5)+180)%360+360)%360-180;
+ st.el=Math.max(-10,Math.min(80,drag.el+(e.clientY-drag.y)*.4));
+ $('sR').value=st.az;render()});
+for(const n of ['pointerup','pointercancel'])gD.addEventListener(n,()=>{drag=null});
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
+ro.observe($('gD'));
+render();
+}
+</script>
+</body>
+</html>{% endraw %}

@@ -1,0 +1,250 @@
+---
+layout: null
+title: "Benders decomposition for MPC"
+description: "a one-dimensional, one-step MPC solved by generalized Benders decomposition"
+img: assets/img/gallery/benders_mpc.jpg
+importance: 1
+github: https://github.com/BambooSticker/Model-Gallery/blob/main/benders_mpc.ipynb
+permalink: /gallery/benders-mpc/
+---
+{% raw %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benders Decomposition for MPC · Zhe Li</title>
+<meta name="description" content="A one-dimensional, one-step model predictive control problem solved by generalized Benders decomposition, with interactive plots of the cuts.">
+{% endraw %}<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="icon" href="{{ 'assets/img/favicon-squirtle.png' | relative_url }}">{% raw %}
+<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+/* Same style as planning-horizon.html: black, white and neutral greys throughout, plots included.
+   Line style tells the curves apart: solid for the value function, dashed for what is compared with it, thin for single cuts. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#e8e8e8);--mute:light-dark(#595959,#a8a8a8);--rule:light-dark(#d9d9d9,#3a3a3a);--panel:light-dark(#f5f5f5,#242424)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.read{max-width:760px;margin:0 auto}
+.wide{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,30px);margin:34px 0 12px}
+h3{font-size:18.5px;margin:30px 0 8px;display:flex;gap:12px;align-items:baseline}
+h3 .n{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--bg);background:var(--ink);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
+p{margin:0 0 14px}
+a{color:var(--ink)}
+.back{margin:0 0 20px;font-size:15px}
+.back a{text-decoration:none}
+.back a:hover{text-decoration:underline}
+.dek{font-size:18.5px;color:var(--mute);margin-bottom:8px}
+.prob{border-block:2px solid var(--ink);padding:6px 0;margin:10px 0 16px}
+mjx-container[display="true"]{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+ol{padding-left:22px}
+li{margin-bottom:10px}
+.lab{background:var(--panel);border-block:1px solid var(--rule)}
+.lab h2{margin-top:0}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:6px 28px;align-items:end;margin:0 0 12px}
+.ctl .sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:500;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--ink);margin:0;flex:none}
+input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.sw.d{border-top:3px dashed var(--ink)}
+.sw.c{border-top:1px solid var(--ink)}
+.sw.o{width:8px;height:8px;border:0;border-radius:50%;background:var(--ink)}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px}
+.card h4{margin:0 0 2px;font:500 15px 'IBM Plex Sans',sans-serif}
+.card h4 span{color:var(--mute);font-weight:400}
+.fig{position:relative;height:270px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+figure{margin:20px 0}
+figcaption,.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lbl{fill:var(--ink);font-weight:500}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .zero{stroke:var(--mute);stroke-width:1}
+svg .opt{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3}
+svg .val{stroke:var(--ink);stroke-width:1.6;fill:none}
+svg .dash{stroke:var(--ink);stroke-width:2.8;stroke-dasharray:8 5;fill:none}
+svg .cut{stroke:var(--ink);stroke-width:1.1}
+svg .dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
+.tbl{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead tr:last-child th{border-bottom:1.5px solid var(--ink)}
+tr.off td{opacity:.3}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.plots{grid-template-columns:minmax(0,1fr)}.fig{height:230px}th,td{padding-inline:8px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="read">
+  <p class="back"><a href="{% endraw %}{{ '/gallery/' | relative_url }}{% raw %}">← Model gallery</a></p>
+  <h1>Benders decomposition for MPC</h1>
+  <p class="dek">A one-dimensional, one-step <a href="https://en.wikipedia.org/wiki/Model_predictive_control">model predictive control</a> problem that shows how generalized <a href="https://en.wikipedia.org/wiki/Benders_decomposition">Benders decomposition</a> works when the complicating variable is continuous.</p>
+ </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+ <div class="read">
+  <h2>The problem</h2>
+  <div class="prob">
+   \[ \begin{aligned} \mathcal P(x):=\min_{u,\,x^+}\quad & Q\big[(x^+-x_s)^2+(x-x_s)^2\big]+R\,u^2\\ \text{s.t.}\quad & x^+=Ax+Bu,\\ & u\in\mathbb R,\quad x^+\in\mathbb R. \end{aligned} \]
+  </div>
+  <p>Given the current state \(x\), we choose the control input \(u\) that moves the next state \(x^+\) toward the setpoint \(x_s\) without using too much input. The term in \(x\) is a constant, because \(x\) is known. The example uses \(Q=R=1\), \(A=3\), \(B=2.5\), \(x=0.5\) and \(x_s=0.2\).</p>
+  <p>The input \(u\) is the complicating variable: once it is fixed, only the dynamics are left to evaluate. Benders decomposition keeps \(u\) in a master problem and moves the dynamics and the state cost to a subproblem.</p>
+
+  <h2>Master problem</h2>
+  <p>The master problem determines the control input \(u\) and approximates its effect on the dynamic system. The calculated input is then evaluated in the subproblem.</p>
+  \[ \begin{aligned} \min_{u,\,\eta}\quad & R\,u^2+\eta\\ \text{s.t.}\quad & \eta\ge\mathcal S(u^l)+\lambda^l\,(u-u^l)\quad\forall\,l\in\mathcal L,\\ & u\in\mathbb R,\quad \eta\in\mathbb R_+. \end{aligned} \]
+  <p>The variable \(\eta\) stands in for the state cost \(\mathcal S(u)\). Each constraint is a Benders cut built at an earlier input \(u^l\), and \(\mathcal L\) collects the cuts found so far.</p>
+
+  <h2>Subproblem</h2>
+  <p>The subproblem evaluates the effect of the given control input \(u\).</p>
+  \[ \begin{aligned} \mathcal S(u)=\min_{\bar u,\,x^+}\quad & Q\big[(x^+-x_s)^2+(x-x_s)^2\big]\\ \text{s.t.}\quad & x^+=Ax+B\bar u,\\ & \bar u=u\;:\;\lambda,\\ & \bar u\in\mathbb R,\quad x^+\in\mathbb R. \end{aligned} \]
+  <p>The dual \(\lambda\) of the constraint that fixes the input is the slope of \(\mathcal S\) at \(u\). Together with the value \(\mathcal S(u)\), it is all a cut needs.</p>
+
+  <h2>The value function</h2>
+  <p>For this problem, \(\mathcal S(u)\) is just a quadratic function:</p>
+  \[ \begin{aligned} \mathcal S(u)&=Q\,(Ax+Bu-x_s)^2+Q\,(x-x_s)^2,\\ \lambda=\mathcal S'(u)&=2QB\,(Ax+Bu-x_s). \end{aligned} \]
+  <figure>
+   <div class="legend" aria-hidden="true"><span><i class="sw"></i>Value function \(\mathcal S(u)\)</span><span><i class="sw d"></i>Full objective \(R\,u^2+\mathcal S(u)\)</span></div>
+   <div class="card"><div class="fig"><svg id="gV" role="img" aria-label="The value function S(u) and the full objective, both convex quadratics; the full objective is smallest at u = -0.448"></svg></div></div>
+   <figcaption>Figure 1. The value function and the full objective. The dot marks the optimal input \(u^*\approx-0.448\).</figcaption>
+  </figure>
+  <p>The master problem does not see this curve. It has to learn it from the cuts, and because \(\mathcal S\) is convex, every cut is a tangent line that stays below it.</p>
+
+  <h2>Generalized Benders decomposition</h2>
+  <p>Each iteration \(l\) has three steps.</p>
+  <h3><span class="n">1</span>Solve the master problem</h3>
+  <p>This gives the next input \(u^l\). In the first iteration, we can also skip this step and supply a starting input.</p>
+  <h3><span class="n">2</span>Solve the subproblem</h3>
+  <p>Fix \(u=u^l\), and record the cost \(\mathcal S(u^l)\) and the dual \(\lambda^l\).</p>
+  <h3><span class="n">3</span>Add the Benders cut</h3>
+  <p>Add \(\eta\ge\mathcal S(u^l)+\lambda^l(u-u^l)\) to the master problem, and return to step 1.</p>
+ </div>
+</main>
+
+<section class="band lab" aria-label="Benders iterations with and without initialization">
+ <div class="wide">
+  <h2>Eight iterations, with and without initialization</h2>
+  <p>Without initialization, the first master problem has no cuts, so it returns \(u^1=0\), the cheapest input. With initialization, we set the first input to \(u^1=-0.45\), close to the optimum. Move the sliders to step through the iterations or to try another starting input.</p>
+  <div class="ctl">
+   <div class="sl"><label for="sL"><span>Iterations</span><output id="oL"></output></label><input type="range" id="sL" min="1" max="8" step="1" value="8"></div>
+   <div class="sl"><label for="sU"><span>Starting input \(u^1\), with initialization</span><output id="oU"></output></label><input type="range" id="sU" min="-1" max="0.25" step="0.01" value="-0.45"></div>
+   <label class="tog" for="kZ"><input type="checkbox" id="kZ"> Zoom in on \(u^*\)</label>
+  </div>
+  <div class="legend" aria-hidden="true">
+   <span><i class="sw"></i>Value function \(\mathcal S(u)\)</span>
+   <span><i class="sw c"></i>Benders cut (fainter is earlier)</span>
+   <span><i class="sw o"></i>Input \(u^l\)</span>
+   <span><i class="sw d"></i>Piecewise affine approximation</span>
+  </div>
+  <div class="plots">
+   <div class="card"><h4>Cuts <span>without initialization</span></h4><div class="fig"><svg id="gC0" role="img" aria-label="Value function and Benders cuts, without initialization"></svg></div></div>
+   <div class="card"><h4>Cuts <span>with initialization</span></h4><div class="fig"><svg id="gC1" role="img" aria-label="Value function and Benders cuts, with initialization"></svg></div></div>
+   <div class="card"><h4>Approximation <span>without initialization</span></h4><div class="fig"><svg id="gA0" role="img" aria-label="Value function and its piecewise affine approximation, without initialization"></svg></div></div>
+   <div class="card"><h4>Approximation <span>with initialization</span></h4><div class="fig"><svg id="gA1" role="img" aria-label="Value function and its piecewise affine approximation, with initialization"></svg></div></div>
+  </div>
+  <p class="note">Figure 2. The cuts added so far, and the piecewise affine approximation they form. The approximation is what the master problem uses in place of \(\mathcal S(u)\): at each \(u\), the largest of the cuts and zero. The dotted line marks \(u^*\).</p>
+  <div class="tbl">
+   <table>
+    <thead>
+     <tr><th></th><th colspan="2">Without initialization</th><th colspan="2">With initialization</th></tr>
+     <tr><th>Iteration \(l\)</th><th>\(u^l\)</th><th>\(|u^l-u^*|\)</th><th>\(u^l\)</th><th>\(|u^l-u^*|\)</th></tr>
+    </thead>
+    <tbody id="tb"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="read">
+  <h2 style="margin-top:0">Conclusions</h2>
+  <ol>
+   <li><strong>Generalized Benders decomposition converges much faster with a proper warm start.</strong> After eight iterations, the run that starts from \(u^1=-0.45\) is within 0.0001 of \(u^*\), and the run without initialization is within 0.002.</li>
+   <li><strong>We don't need a very tight approximation to obtain the optimal solution, if the starting point is good.</strong> The warm-started cuts follow \(\mathcal S(u)\) only near \(u^*\) and lie far below it elsewhere. Without initialization, the approximation is tighter over the whole range, but the solution is less accurate.</li>
+  </ol>
+ </div>
+</section>
+
+<footer class="band"><div class="read">By <a href="{% endraw %}{{ '/' | relative_url }}{% raw %}">Zhe Li</a>. The code is in the <a href="{% endraw %}{{ page.github }}{% raw %}">original notebook</a> on GitHub.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const Q=1,R=1,A=3,B=2.5,x=0.5,xs=0.2,N=8;
+const S=u=>Q*((A*x+B*u-xs)**2+(x-xs)**2),dS=u=>2*Q*B*(A*x+B*u-xs);
+const uOpt=-Q*B*(A*x-xs)/(R+Q*B*B);
+const st={L:N,u1:-0.45,zoom:false};
+const fm=(v,d)=>(Math.abs(v)<0.5*10**-d?0:v).toFixed(d).replace('-','−');
+const lab=v=>String(+v.toPrecision(3)).replace('-','−');
+/* a cut is the line a+g*u; eta>=0 is the line 0 */
+const approx=cuts=>u=>Math.max(0,...cuts.map(c=>c.a+c.g*u));
+/* master problem: the minimizer of R u^2 + max of lines is a line's own minimizer or a crossing of two lines */
+function master(cuts){
+ const ln=[{a:0,g:0},...cuts],eta=approx(cuts),cand=ln.map(c=>-c.g/(2*R));
+ for(let i=0;i<ln.length;i++)for(let j=0;j<i;j++)if(Math.abs(ln[i].g-ln[j].g)>1e-10)cand.push((ln[j].a-ln[i].a)/(ln[i].g-ln[j].g));
+ let best=0,f=Infinity;for(const u of cand){const v=R*u*u+eta(u);if(v<f){f=v;best=u}}
+ return best;
+}
+function gbd(u1){const cuts=[];for(let l=0;l<N;l++){const u=l===0&&u1!==null?u1:master(cuts),g=dS(u);cuts.push({u,g,a:S(u)-g*u})}return cuts}
+function frame(id,xr,yr,xt,yt,body){
+ const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=34,Rt=16,T=20,Bm=24,w=W-L-Rt,h=H-T-Bm;
+ const X=u=>L+(u-xr[0])/(xr[1]-xr[0])*w,Y=v=>T+(yr[1]-v)/(yr[1]-yr[0])*h;
+ let o=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
+ o+=yt.map(v=>`<line class="${v===0?'zero':'grid'}" x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${lab(v)}</text>`).join('');
+ o+=xt.map(v=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${lab(v)}</text>`).join('');
+ o+=`<text class="lbl" x="${W-2}" y="${H-6}" text-anchor="end" font-style="italic">u</text>`;
+ o+=`<line class="opt" x1="${X(uOpt)}" x2="${X(uOpt)}" y1="${T-3}" y2="${T+h}"/><text class="lbl" x="${X(uOpt)}" y="${T-7}" text-anchor="middle">u*</text>`;
+ const b=body(X,Y);
+ s.innerHTML=o+`<g clip-path="url(#${id}c)">${b.lines}</g>`+(b.dots||'');
+}
+function curve(f,xr,X,Y,c){let d='';for(let i=0;i<=240;i++){const u=xr[0]+(xr[1]-xr[0])*i/240;d+=(i?'L':'M')+X(u).toFixed(1)+' '+Y(f(u)).toFixed(1)}return`<path class="${c}" d="${d}"/>`}
+const full={x:[-1,0.25],y:[-1,4],xt:[-1,-0.8,-0.6,-0.4,-0.2,0],yt:[-1,0,1,2,3,4]};
+const near={x:[-0.6,-0.3],y:[0,0.4],xt:[-0.6,-0.5,-0.4],yt:[0,0.1,0.2,0.3,0.4]};
+function render(){
+ const runs=[gbd(null),gbd(st.u1)],v=st.zoom?near:full;
+ $('oL').textContent=st.L;$('oU').textContent=fm(st.u1,2);
+ const J=u=>R*u*u+S(u);
+ frame('gV',full.x,[0,4],full.xt,[0,1,2,3,4],(X,Y)=>({lines:curve(S,full.x,X,Y,'val')+curve(J,full.x,X,Y,'dash'),dots:`<circle class="dot" cx="${X(uOpt)}" cy="${Y(J(uOpt))}" r="4.5"/>`}));
+ runs.forEach((all,k)=>{
+  const cuts=all.slice(0,st.L);
+  frame('gC'+k,v.x,v.y,v.xt,v.yt,(X,Y)=>({
+   lines:cuts.map((c,i)=>`<line class="cut" opacity="${(0.35+0.65*(i+1)/cuts.length).toFixed(2)}" x1="${X(v.x[0])}" y1="${Y(c.a+c.g*v.x[0])}" x2="${X(v.x[1])}" y2="${Y(c.a+c.g*v.x[1])}"/>`).join('')+curve(S,v.x,X,Y,'val'),
+   dots:cuts.filter(c=>c.u>=v.x[0]&&c.u<=v.x[1]&&S(c.u)<=v.y[1]).map(c=>`<circle class="dot" cx="${X(c.u)}" cy="${Y(S(c.u))}" r="3.8"/>`).join('')}));
+  frame('gA'+k,v.x,v.y,v.xt,v.yt,(X,Y)=>({lines:curve(S,v.x,X,Y,'val')+curve(approx(cuts),v.x,X,Y,'dash')}));
+ });
+ $('tb').innerHTML=runs[0].map((c,i)=>`<tr${i<st.L?'':' class="off"'}><td>${i+1}</td>${runs.map(r=>`<td>${fm(r[i].u,4)}</td><td>${Math.abs(r[i].u-uOpt).toFixed(5)}</td>`).join('')}</tr>`).join('');
+}
+$('sL').addEventListener('input',e=>{st.L=+e.target.value;render()});
+$('sU').addEventListener('input',e=>{st.u1=+e.target.value;render()});
+$('kZ').addEventListener('change',e=>{st.zoom=e.target.checked;render()});
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
+for(const id of ['gV','gC0','gC1','gA0','gA1'])ro.observe($(id));
+render();
+}
+</script>
+</body>
+</html>{% endraw %}
