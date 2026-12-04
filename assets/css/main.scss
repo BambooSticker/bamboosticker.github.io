@@ -52,6 +52,11 @@
   --px-2: #b3aea6;
   --px-3: #cfcbc4;
   --px-4: #e3e0da;
+  --px-snow: #ffffff;
+  --px-snow-shade: #dedbd5;
+  --px-flake: #aaa59c;
+  --px-flake-far: #c9c5be;
+  --px-flake-front: #ffffff;
 
   /* The gem's remaining tokens, expressed through the ones above. */
   --global-hover-text-color: var(--global-bg-color);
@@ -78,6 +83,11 @@ html[data-theme="dark"] {
   --px-2: #57534e;
   --px-3: #403d3a;
   --px-4: #2c2a28;
+  --px-snow: #6d6962;
+  --px-snow-shade: #4e4a45;
+  --px-flake: #e3e0da;
+  --px-flake-far: #8f8a82;
+  --px-flake-front: #e3e0da;
   --global-hover-text-color: var(--global-bg-color);
   --global-newsletter-bg-color: var(--global-card-bg-color);
   --global-newsletter-text-color: var(--global-text-color);

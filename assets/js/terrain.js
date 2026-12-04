@@ -1,6 +1,6 @@
 /*
- * The front of Nassau Hall, drawn cell by cell from its proportions (no image is used).
- * Once, when the scene comes into view, somebody cycles in from the left and stops by the walk.
+ * The front of Nassau Hall in winter, drawn cell by cell from its proportions (no image is used).
+ * While the scene is in view snow falls, and once somebody cycles in and stops by the walk.
  */
 (function () {
   "use strict";
@@ -13,7 +13,7 @@
   const FADE = 20; // rows over which the lawn dissolves into the page
   const PATH = 207; // row under the bicycle's wheels
   const STOP = -62; // where the ride ends, in cells from the middle
-  const FRAME = 55; // ms, one step of one cell
+  const FRAME = 55; // ms between two frames; the bicycle moves one cell in each
 
   // A bronze tiger lying beside the steps, its head next to them. Digits are tones.
   const TIGER =
@@ -25,8 +25,10 @@
 
   let cell, cols, rows; // cell size in CSS px, grid size
   let tones; // tone index of every cell
-  let inks; // page, five greys, accent
-  let overlay = new Map(); // cells currently covered by the cyclist, with their ink
+  let inks; // page, five greys, accent, snow, snow in shade, near and far flakes, flakes in front of things
+  let overlay = new Map(); // cells currently covered by the cyclist or a flake, with their ink
+  let flakes = [];
+  let beat = 0; // frames shown so far
   let left; // steps still to ride
   let visible = false;
   let started = false;
@@ -62,6 +64,11 @@
       if (c >= 0 && c < cols && r >= 0 && r < rows) tones[r * cols + c] = Math.max(0, Math.min(5, Math.floor(t + bayer(c & 7, r & 7))));
     };
 
+    // Snow: v runs from 0 (all in shade) to 1 (all bright).
+    const snow = (c, r, v) => {
+      if (c >= 0 && c < cols && r >= 0 && r < rows) tones[r * cols + c] = v > bayer(c & 7, r & 7) ? 7 : 8;
+    };
+
     // A bare winter tree: every limb bends a little and splits into two or three thinner ones.
     function tree(at, size, tone, seed) {
       const rnd = random(seed);
@@ -76,6 +83,8 @@
             // Twigs may cross the roof, but not the windows: there they look like mistakes.
             if (Math.abs(c - mid) > 157 || py < GROUND - 62) set(c, Math.round(py), w < 1 ? tone - 0.7 : tone);
           }
+          // Snow lies on the thicker limbs wherever they are not too steep.
+          if (tone > 3 && w > 1.4 && Math.abs(Math.cos(a)) > 0.45) snow(Math.round(px), Math.round(py) - 1, 1);
         }
         if (len < 5) return;
         const n = rnd() < 0.2 ? 3 : 2;
@@ -95,27 +104,46 @@
       tree(202 + 86 * k + ((k * 38) % 22), 96 + ((k * 58) % 38), 2.1, 41 + k);
     }
 
-    hall((x, h, t) => set(mid + x, GROUND - 1 - h, t));
+    hall(
+      (x, h, t) => set(mid + x, GROUND - 1 - h, t),
+      (x, h, v) => snow(mid + x, GROUND - 1 - h, v)
+    );
 
     tree(-206, 160, 3.9, 21);
     tree(204, 150, 3.9, 23);
 
-    // The drive along the front, the lawn, the cross path, and the walk that leads to the door.
-    for (let r = GROUND; r < rows; r++)
+    // Snow on the lawn, heaped up along the drive, the cross path and the walk, which are cleared.
+    const lump = (x, y) => Math.sin(x * 0.31 + 2 * Math.sin(y * 0.4)) + Math.sin(x * 0.83 + y * 1.1) + Math.sin(x * 0.13 - y * 0.7);
+    for (let r = GROUND - 4; r < rows; r++)
       for (let c = 0; c < cols; c++) {
-        const d = Math.abs(c - mid) - 12 - (r - GROUND) * 0.9;
-        const path = r >= PATH - 3 && r <= PATH + 2;
-        let t = 1.4 + (noise(c - mid, r) > 0.86 ? 0.8 : 0);
-        if (r < GROUND + 5 || path || d < 0) t = 0.35;
-        if (r === GROUND) t = 3;
-        else if (r > GROUND + 4 && !path && d >= 0 && d < 1) t = 3;
-        else if (d < 0 && r > GROUND + 4 && (r - GROUND) % 6 === 0) t = 1;
-        set(c, r, t * Math.min(1, (rows - r - 0.5) / FADE));
+        const x = c - mid;
+        const y = r - GROUND;
+        if (y < 0) {
+          // Drifts against the walls and the trunks.
+          if (Math.abs(x) > 27 && -y < 2 + 0.6 * lump(x, 0)) snow(c, r, 0.9);
+          continue;
+        }
+        // Distance to the nearest cleared edge, negative on the stone.
+        const walk = Math.abs(x) - 12 - y * 0.9;
+        const drive = y - 5;
+        const path = r < PATH ? PATH - 3 - r : r - PATH - 2;
+        const edge = Math.min(walk, drive, path - 0.5);
+        const ragged = edge + 0.35 * lump(x, y);
+        if ((rows - r - 0.5) / FADE < bayer((c + 3) & 7, (r + 5) & 7)) set(c, r, 0);
+        else if (edge < 0 || ragged < 0) {
+          const joint = walk < 0 && y > 4 ? y % 6 === 0 || (Math.abs(x) + (Math.floor(y / 6) % 2) * 6) % 12 === 0 : false;
+          set(c, r, y === 0 ? 3 : joint ? 2.6 : 1.6);
+        } else if (ragged < 1) set(c, r, 2.7); // the shaded foot of the heap
+        else {
+          const heap = walk < 9 && y > 4 ? 0.12 * lump(x * 1.7, y * 1.9) + (walk < 4 ? 0.1 : -0.12) : 0;
+          const print = noise(Math.floor(x / 3), Math.floor(y / 2)) > 0.93 ? 0.5 : 0;
+          snow(c, r, 0.84 + 0.1 * lump(x, y * 1.6) + heap - print);
+        }
       }
   }
 
   // Nassau Hall. x counts cells from the axis of the tower, h from the ground up.
-  function hall(dot) {
+  function hall(dot, snow) {
     const box = (x0, x1, h0, h1, t) => {
       for (let h = h0; h <= h1; h++) for (let x = x0; x <= x1; x++) dot(x, h, typeof t === "function" ? t(x, h) : t);
     };
@@ -130,7 +158,7 @@
       const gap = Math.abs(u - Math.floor(u) - 0.5); // 0 midway between two windows
       const reach = 0.22 + 0.09 * Math.sin(h * 0.33 + x * 0.4) + (Math.abs(h - 27) < 3 || Math.abs(h - 42) < 2 ? 0.3 : 0);
       const top = 50 + 9 * Math.sin(Math.floor(u) * 2.4 + (x < 0 ? 1 : 3));
-      return gap < reach && h < top ? 2.5 + 1.1 * noise(x, h) : stone(x, h);
+      return gap < reach && h < top ? 2.9 + 1.2 * noise(x, h) : stone(x, h);
     };
     // A sash window: pale frame and glazing bars, dark panes, a stone lintel and sill.
     const sash = (x, h, tall) => {
@@ -149,8 +177,17 @@
     // Half the width of a round arch of radius r at height h above its springing.
     const arc = (r, h) => (h <= 0 ? r : Math.round(Math.sqrt(Math.max(0, (r + 0.4) * (r + 0.4) - h * h))));
 
-    // Wings: hipped slate roof, deep cornice, ten bays on each side.
-    for (let h = 60; h <= 69; h++) both(30, 157 - 4 * (h - 60), h, h, h % 2 ? 3 : 2.5);
+    // Wings: hipped slate roof under snow, deep cornice, ten bays on each side.
+    for (let h = 60; h <= 69; h++) {
+      const w = 157 - 4 * (h - 60);
+      for (let x = 30; x <= w; x++)
+        for (const side of [-x, x]) {
+          // The slate shows along the hips, and in a few places where the snow has slid off.
+          const bare = w - x < 4 || (h > 66 && Math.sin(side * 0.11) + 0.6 * Math.sin(side * 0.37) > 1.1);
+          if (bare) dot(side, h, 3.2);
+          else snow(side, h, h === 60 ? 0.5 : 0.92 - 0.1 * noise(side, h));
+        }
+    }
     both(30, 119, 70, 70, 4);
     both(38, 153, 0, 55, wing);
     both(38, 153, 8, 8, 3);
@@ -203,6 +240,10 @@
     box(-10, 10, 0, 7, (x, h) => (h % 2 ? 0.6 : 3));
     both(11, 24, 0, 5, (x, h) => (h === 5 ? 4 : 3));
     TIGER.forEach((line, k) => [...line].forEach((t, d) => t !== "." && both(11 + d, 11 + d, 16 - k, 16 - k, +t)));
+    // Snow on their backs and heads, on the plinths, and on the balcony.
+    [13, 14, 19, 20, 21, 22, 23].forEach((x) => [-x, x].forEach((at) => snow(at, x < 16 ? 16 : x === 19 ? 11 : 12, 1)));
+    for (let x = 11; x <= 24; x++) [-x, x].forEach((at) => snow(at, 5, 0.8));
+    for (let x = -9; x <= 9; x++) if (Math.abs(x) > 5) snow(x, 48, 1);
 
     // Belfry: columns, openings, clock, entablature.
     box(-11, 11, 97, 122, (x) => 0.5 + 0.06 * (x + 11));
@@ -252,9 +293,51 @@
     }
   }
 
-  // The cyclist: accent jacket, the rest in greys. Only cells that changed are repainted.
-  function paintRider() {
+  // Every flake sinks at its own pace, sways and twinkles. It appears some way down, not at the top edge.
+  function newFlake(anywhere) {
+    const near = Math.random() < 0.35;
+    const land = GROUND + 6 + 30 * Math.random();
+    return {
+      x: cols * Math.random(),
+      y: anywhere ? land * Math.random() : 0,
+      near,
+      land,
+      top: 45 * Math.random() ** 2,
+      speed: (near ? 0.42 : 0.24) + 0.16 * Math.random(),
+      phase: 6.28 * Math.random(),
+    };
+  }
+
+  function drift() {
+    flakes = flakes.map((f) => {
+      f.y += f.speed;
+      f.x = (f.x + 0.07 + 0.14 * Math.sin(beat * 0.035 + f.phase) + cols) % cols;
+      return f.y > f.land ? newFlake() : f;
+    });
+  }
+
+  function putFlakes(next) {
+    for (const f of flakes) {
+      const glint = Math.sin(beat * 0.09 + 3 * f.phase);
+      if (f.y < f.top || glint < -0.8) continue;
+      const c = Math.floor(f.x);
+      const r = Math.floor(f.y);
+      const under = tones[r * cols + c];
+      const front = under > 1 && under < 7; // it passes before the hall or a tree
+      const put = (x, y, ink) => {
+        if (c + x < 0 || c + x >= cols || r + y < 0 || r + y >= rows) return;
+        next.set((r + y) * cols + c + x, front ? 11 : ink);
+      };
+      put(0, 0, f.near ? 9 : 10);
+      // A near flake opens from a speck to a small star, and closes again.
+      for (let k = 1; f.near && k <= (glint > 0.7 ? 2 : glint > -0.2 ? 1 : 0); k++) [[k, 0], [-k, 0], [0, k], [0, -k]].forEach(([x, y]) => put(x, y, k > 1 ? 10 : 9));
+    }
+  }
+
+  // The snow, and the cyclist in an accent jacket. Only cells that changed are repainted.
+  function paintMoving() {
     const next = new Map();
+    putFlakes(next);
     const at = Math.floor(cols / 2) + STOP - left;
     const put = (x, h, ink) => {
       const c = at + Math.round(x);
@@ -302,12 +385,12 @@
 
   function paint() {
     const style = getComputedStyle(root);
-    const names = ["--global-bg-color", "--px-4", "--px-3", "--px-2", "--px-1", "--global-text-color-light", "--px-accent"];
+    const names = ["--global-bg-color", "--px-4", "--px-3", "--px-2", "--px-1", "--global-text-color-light", "--px-accent", "--px-snow", "--px-snow-shade", "--px-flake", "--px-flake-far", "--px-flake-front"];
     inks = names.map((name) => style.getPropertyValue(name).trim());
     shade();
     overlay = new Map();
     for (let i = 0; i < tones.length; i++) paintCell(i);
-    paintRider();
+    paintMoving();
   }
 
   function measure() {
@@ -325,6 +408,7 @@
     // The ride starts outside the left edge, or further in on a very wide screen.
     const longest = Math.min(420, Math.floor(w / 2) + STOP + 20);
     left = left === undefined ? longest : Math.min(left, longest);
+    flakes = Array.from({ length: Math.round((w * h) / 950) }, () => newFlake(true));
     canvas.width = w;
     canvas.height = h;
     canvas.style.width = w * size + "px";
@@ -333,22 +417,24 @@
   }
 
   function tick(now) {
-    due = Math.max(due, now - 10) + FRAME + 12 * Math.max(0, 10 - left);
-    left--;
-    paintRider();
+    due = Math.max(due, now - 10) + FRAME;
+    beat++;
+    drift();
+    if (left && started && beat % (left < 4 ? 3 : left < 10 ? 2 : 1) === 0) left--; // it slows down before it stops
+    paintMoving();
     run();
   }
 
-  // Start, continue, pause or stop for good, depending on the state of the page.
+  // Start, continue or pause, depending on the state of the page.
   function run() {
     clearTimeout(timer);
     cancelAnimationFrame(request);
     if (!cols) return;
     if (still.matches && left) {
       left = 0;
-      paintRider();
+      paintMoving();
     }
-    if (!left || !visible || document.hidden) return;
+    if (still.matches || !visible || document.hidden) return;
     timer = setTimeout(() => (request = requestAnimationFrame(tick)), Math.max(0, due - performance.now() - 8));
   }
 
@@ -361,12 +447,12 @@
   measure();
   run();
 
-  // Wait until the path is in view, then pause only when the whole scene has left.
+  // Snow falls while any of the scene is in view. The ride waits until the path is.
   new IntersectionObserver(
     (entries) => {
       const { isIntersecting, boundingClientRect: box } = entries[entries.length - 1];
-      visible = isIntersecting && (started || box.top + (box.height * (PATH + 1)) / rows <= innerHeight);
-      started = started || visible;
+      visible = isIntersecting;
+      started = started || (visible && box.top + (box.height * (PATH + 1)) / rows <= innerHeight);
       run();
     },
     { threshold: Array.from({ length: 41 }, (_, i) => i / 40) }
