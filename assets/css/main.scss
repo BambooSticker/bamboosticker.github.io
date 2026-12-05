@@ -372,7 +372,7 @@ progress::-moz-progress-bar {
 }
 
 html:has(.terrain) {
-  --scene-height: 42vh;
+  --scene-height: min(42vh, 452px);
 
   /* Keeps a link that gets the keyboard focus clear of the scene. */
   @media (min-height: 480px) {

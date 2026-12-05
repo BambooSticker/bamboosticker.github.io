@@ -11,6 +11,7 @@
 
   const ROWS = 226; // height of the scene
   const SHARE = 0.42; // of the window's height that the scene should take, roughly
+  const LARGEST = 2; // CSS px, the largest cell: on a tall screen the scene stops growing here
   const GROUND = 182; // row on which the hall stands
   const FADE = 20; // rows over which the lawn dissolves into the page
   const CLOCK = 116; // height of the clock's centre above the ground
@@ -418,7 +419,7 @@
     if (!width) return;
     // A cell is a whole number of device pixels, so all cells are equally large. The hall, 316 cells
     // wide, has to fit. clientHeight stays the same when a phone hides its address bar.
-    const wanted = Math.round(((root.clientHeight * SHARE) / ROWS) * ratio);
+    const wanted = Math.round(Math.min(LARGEST, (root.clientHeight * SHARE) / ROWS) * ratio);
     const size = Math.max(1, Math.ceil(0.9 * ratio), Math.min(wanted, Math.floor((width / 316) * ratio))) / ratio;
     const w = Math.ceil(width / size - 0.01);
     const h = ROWS;
