@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Thumbnail: a lattice of binding sites, some occupied, next to a gas reservoir." class="dia">
+  <defs>
+    <marker id="th-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#111"/>
+    </marker>
+    <marker id="th-at" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M10,1 L0,5 L10,9 z" fill="#111"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="400" height="300" fill="#ffffff"/>
+  <rect x="20" y="65" width="180" height="180" rx="14" fill="#d9d9d9" stroke="#111" stroke-width="2"/>
+  <g fill="#ffffff" stroke="#111" stroke-width="2">
+    <circle cx="50" cy="95" r="13"/><circle cx="90" cy="95" r="13"/><circle cx="130" cy="95" r="13"/><circle cx="170" cy="95" r="13"/>
+    <circle cx="50" cy="135" r="13"/><circle cx="90" cy="135" r="13"/><circle cx="130" cy="135" r="13"/><circle cx="170" cy="135" r="13"/>
+    <circle cx="50" cy="175" r="13"/><circle cx="90" cy="175" r="13"/><circle cx="130" cy="175" r="13"/><circle cx="170" cy="175" r="13"/>
+    <circle cx="50" cy="215" r="13"/><circle cx="90" cy="215" r="13"/><circle cx="130" cy="215" r="13"/><circle cx="170" cy="215" r="13"/>
+  </g>
+  <g fill="#111">
+    <circle cx="90" cy="95" r="6"/><circle cx="130" cy="95" r="6"/><circle cx="50" cy="135" r="6"/><circle cx="170" cy="135" r="6"/>
+    <circle cx="130" cy="175" r="6"/><circle cx="50" cy="215" r="6"/><circle cx="90" cy="215" r="6"/>
+  </g>
+  <line x1="212" y1="155" x2="266" y2="155" stroke="#111" stroke-width="2.2" marker-start="url(#th-at)" marker-end="url(#th-ah)"/>
+  <rect x="280" y="45" width="100" height="220" rx="14" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="8 6"/>
+  <circle cx="318" cy="112" r="7" fill="#111"/>
+  <circle cx="346" cy="204" r="7" fill="#111"/>
+</svg>
