@@ -47,7 +47,7 @@ Worked examples of every feature (math, Distill-style articles, notebooks, chart
 
 ## Model gallery
 
-The model gallery is at `/gallery/`. Each model has a page in `_models/`, its notebook copy in `assets/jupyter/gallery/`, and a 4:3 thumbnail in `assets/img/gallery/`. The site renders the notebooks as they are and never runs them. Four models are written as their own HTML pages instead: `planning-horizon.html` (next section), `benders-mpc.html`, `two-stage-robust-opt.html` and `qr-inventory.html`.
+The model gallery is at `/gallery/`. Each model has a page in `_models/`, its notebook copy in `assets/jupyter/gallery/`, and a 4:3 thumbnail in `assets/img/gallery/`. The site renders the notebooks as they are and never runs them. Five models are written as their own HTML pages instead: `planning-horizon.html` (next section), `benders-mpc.html`, `two-stage-robust-opt.html`, `qr-inventory.html` and `adsorption-grand-canonical.html`.
 
 To add a model:
 
@@ -70,6 +70,8 @@ Model pages are black and white by default: white or near-black background, neut
 `_models/two-stage-robust-opt.html` is built the same way, from `two_stage_robust_opt.ipynb`, and cites Zeng and Zhao (2013). Its numbers are fixed in the page: they were re-solved outside the notebook and match its printed bounds (31,832 and 33,680). The capacities are one of several optimal choices. If you change the data, solve it again and update the table and the `IT` array in the script.
 
 `_models/qr-inventory.html` is built the same way, from `QR_inventory.ipynb`. The iterations in its second figure are orange, so they stand out from the two black curves. Its script computes the curves and the iterations in the browser; the numbers in the text (optimal solution, EOQ, safety stock) are typed in, so update them if you change the data.
+
+`_models/adsorption-grand-canonical.html` ("Langmuir adsorption in the grand canonical ensemble") is built the same way, but has no notebook, so its front matter has no `github` field. It walks through a CBE 503 practice-final problem (Langmuir adsorption with harmonic wells, grand canonical ensemble) as a story, with notation from Shell's textbook. Math tricks are margin notes (`<aside class="side">`), placed just before the paragraph or equation they explain: they float into the right margin above 1140px and become inline boxes below that. The five diagrams are hand-written inline SVG that draw with `currentColor` and the page's CSS variables, so they follow dark mode. The plots and the lab are computed in the browser from the closed-form results, with ħω₀ = 0.02 ε. It covers parts (a)–(e) of the problem. Parts (f) and (g), on which derivative gives the energy and on R_μ against C_μ, were left out on purpose to keep the page focused on the particle number. Zhe wants the main text to stay analytical: no worked numbers in the prose. Numbers appear only as plot parameters in figure headings and captions, and in the lab. The card image is `assets/img/gallery/adsorption-grand-canonical.svg`.
 
 To update the planning-horizon page, replace everything between the raw tags with the new HTML and keep the front matter and those four Liquid links.
 

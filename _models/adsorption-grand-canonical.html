@@ -1,0 +1,654 @@
+---
+layout: null
+title: "Langmuir adsorption in the grand canonical ensemble"
+description: "atoms that bind to a solid and vibrate in harmonic wells, from one site to coverage fluctuations"
+img: assets/img/gallery/adsorption-grand-canonical.svg
+importance: 6
+permalink: /gallery/adsorption-grand-canonical/
+---
+{% raw %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langmuir Adsorption in the Grand Canonical Ensemble · Zhe Li</title>
+<meta name="description" content="Atoms adsorb on the sites of a rigid solid and vibrate in harmonic wells. A step-by-step walk through the canonical and grand canonical ensembles: partition functions, the Langmuir isotherm, particle-number fluctuations, and why two heat capacities differ.">
+{% endraw %}<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="icon" href="{{ 'assets/img/favicon-squirtle.png' | relative_url }}">{% raw %}
+<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+/* Same style as planning-horizon.html: black, white and neutral greys only. Curves are told apart by line style.
+   Side notes sit in the right margin on wide screens and become inline boxes on narrow ones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#e8e8e8);--mute:light-dark(#595959,#a8a8a8);--rule:light-dark(#d9d9d9,#3a3a3a);--panel:light-dark(#f5f5f5,#242424)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.read{max-width:760px;margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,30px);margin:46px 0 12px}
+h3{font-size:18.5px;margin:30px 0 8px}
+/* numbered sections (h2) and subsections (h3) */
+body{counter-reset:sec}
+h2{counter-increment:sec;counter-reset:sub}
+h3{counter-increment:sub}
+h2::before{content:counter(sec) ".";margin-right:.45em}
+html{scroll-behavior:smooth}
+h2,h3{scroll-margin-top:16px}
+.toc{margin:22px 0 0;padding:12px 0 4px;border-block:1px solid var(--rule);font-size:15px}
+.toc-h{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 6px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0 0 6px}
+.toc a{text-decoration:none;display:inline-flex}
+.toc .num{flex:none}
+.toc a:hover{text-decoration:underline}
+.toc .num{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
+.toc ol ol{margin:3px 0 0 2.2em;font-size:14px;color:var(--mute)}
+.toc ol ol li{margin:0 0 3px}
+.toc ol ol a{color:var(--mute)}
+.toc ol ol .num{min-width:2.6em}
+h3::before{content:counter(sec) "." counter(sub);margin-right:.5em}
+p{margin:0 0 14px}
+a{color:var(--ink)}
+.back{margin:0 0 20px;font-size:15px}
+.back a{text-decoration:none}
+.back a:hover{text-decoration:underline}
+.dek{font-size:18.5px;color:var(--mute);margin-bottom:8px}
+.prob{border-block:2px solid var(--ink);padding:6px 0;margin:10px 0 16px}
+mjx-container[display="true"]{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+ul{padding-left:22px}
+li{margin-bottom:6px}
+.box{border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;padding:4px 16px;margin:16px 0;background:var(--panel)}
+.next{font-style:italic;color:var(--mute);margin-top:22px}
+/* margin notes */
+.side{font-size:14px;line-height:1.5;margin:14px 0;padding:8px 14px;border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;background:var(--panel)}
+.side .k .nt{text-transform:none}
+.side .k{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:3px}
+.side p{margin:0 0 6px}
+.side p:last-child{margin:0}
+.side mjx-container[display="true"]{margin:6px 0!important;font-size:95%}
+@media(min-width:1140px){
+ .read{max-width:1080px;padding-right:320px}
+ .side{float:right;clear:right;width:280px;margin:3px -320px 14px 0;padding:6px 0 0;border:0;border-top:1.5px solid var(--ink);border-radius:0;background:none}
+}
+/* figures */
+.lab{background:var(--panel);border-block:1px solid var(--rule)}
+.lab h2{margin-top:0}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 24px;margin:0 0 14px}
+.ctl .sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.sw.d{border-top:3px dashed var(--ink)}
+.sw.b{width:14px;height:12px;border:1px solid var(--mute);background:var(--rule)}
+.sw.r{width:12px;height:12px;border:1.8px solid var(--ink);border-radius:50%}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px}
+.card h4{margin:0 0 4px;font-size:14.5px;font-weight:500}
+.fig{position:relative;height:290px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:22px 0}
+figcaption,.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.fig svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig svg .lbl{fill:var(--ink);font-weight:500}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.fig svg .zero{stroke:var(--mute);stroke-width:1}
+.fig svg .tick{stroke:var(--mute);stroke-width:1}
+.fig svg .val{stroke:var(--ink);stroke-width:1.8;fill:none}
+.fig svg .dash{stroke:var(--ink);stroke-width:2.4;stroke-dasharray:8 5;fill:none}
+.fig svg .ring{fill:none;stroke:var(--ink);stroke-width:1.8}
+.fig svg .bar{fill:var(--rule);stroke:var(--mute);stroke-width:.6}
+.dia{display:block;width:100%;height:auto;color:var(--ink)}
+.dia-card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.stats div{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 10px}
+.stats b{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+.stats span{font-size:18px;font-variant-numeric:tabular-nums}
+.warn{font-size:14px;color:var(--mute);min-height:1.4em;margin:0 0 10px}
+.tbl{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500}
+th:first-child,td:first-child{padding-left:0}
+thead tr:last-child th{border-bottom:1.5px solid var(--ink)}
+.sym td:first-child{white-space:nowrap}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:700px){.two{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.fig{height:250px}th,td{padding-inline:8px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="read">
+  <p class="back"><a href="{% endraw %}{{ '/gallery/' | relative_url }}{% raw %}">← Model gallery</a></p>
+  <h1>Langmuir adsorption in the grand canonical ensemble</h1>
+  <p class="dek">Atoms bind to the sites of a rigid solid and vibrate in harmonic wells, while a gas reservoir supplies and removes them. One small model that touches partition functions, counting, thermodynamic potentials, and fluctuations.</p>
+  <nav class="toc" aria-label="Outline"><p class="toc-h">Outline</p><ol id="toc"></ol></nav>
+ </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+ <div class="read">
+
+  <h2 style="margin-top:28px">The model: a solid that exchanges atoms with a gas</h2>
+  <p>Picture a rigid porous solid, something like a zeolite, with \(M\) equivalent binding sites at fixed, distinct places inside a fixed volume \(V\). Each site is either empty or holds one atom of mass \(m\) (Figure 1). The solid sits in a large gas, a reservoir that fixes the temperature \(T\) and the chemical potential \(\mu\). Atoms leave the gas, settle on sites, and leave again.</p>
+  <p>So the number of atoms in the solid, \(N\), is not fixed. At equilibrium it keeps changing, but its statistics do not. The solid keeps gaining and losing atoms, and statistical mechanics tells us how often it holds each number. We want to know how many atoms the solid holds on average, and how much that number fluctuates.</p>
+
+  <figure>
+   <div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" role="img" aria-label="A rigid porous solid with 24 binding sites, about ten occupied by atoms, exchanges energy and atoms with a gas reservoir at temperature T and chemical potential mu. A zoom on one occupied site shows its atom vibrating in a harmonic well." class="dia" font-family="inherit" fill="currentColor">
+  <defs>
+    <marker id="d1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="currentColor"/>
+    </marker>
+    <marker id="d1-at" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10,1 L0,5 L10,9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- the solid -->
+  <rect x="35" y="45" width="290" height="200" rx="14" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>
+
+  <!-- 6 x 4 sites (open) -->
+  <g fill="var(--bg)" stroke="currentColor" stroke-width="1.3">
+    <circle cx="70" cy="80" r="13"/><circle cx="114" cy="80" r="13"/><circle cx="158" cy="80" r="13"/><circle cx="202" cy="80" r="13"/><circle cx="246" cy="80" r="13"/><circle cx="290" cy="80" r="13"/>
+    <circle cx="70" cy="124" r="13"/><circle cx="114" cy="124" r="13"/><circle cx="158" cy="124" r="13"/><circle cx="202" cy="124" r="13"/><circle cx="246" cy="124" r="13"/><circle cx="290" cy="124" r="13"/>
+    <circle cx="70" cy="168" r="13"/><circle cx="114" cy="168" r="13"/><circle cx="158" cy="168" r="13"/><circle cx="202" cy="168" r="13"/><circle cx="246" cy="168" r="13"/><circle cx="290" cy="168" r="13"/>
+    <circle cx="70" cy="212" r="13"/><circle cx="114" cy="212" r="13"/><circle cx="158" cy="212" r="13"/><circle cx="202" cy="212" r="13"/><circle cx="246" cy="212" r="13"/><circle cx="290" cy="212" r="13"/>
+  </g>
+  <!-- 10 atoms -->
+  <g fill="currentColor">
+    <circle cx="114" cy="80" r="6"/><circle cx="246" cy="80" r="6"/><circle cx="290" cy="80" r="6"/>
+    <circle cx="70" cy="124" r="6"/><circle cx="158" cy="124" r="6"/>
+    <circle cx="202" cy="168" r="6"/><circle cx="290" cy="168" r="6"/>
+    <circle cx="70" cy="212" r="6"/><circle cx="158" cy="212" r="6"/><circle cx="246" cy="212" r="6"/>
+  </g>
+
+  <text x="35" y="272" font-size="14" fill="currentColor"><tspan font-style="italic">M</tspan> sites, fixed volume <tspan font-style="italic">V</tspan></text>
+
+  <!-- callout / zoom on one occupied site -->
+  <circle cx="246" cy="212" r="19" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="246" y1="231" x2="246" y2="290" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <rect x="186" y="290" width="120" height="78" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="1.2"/>
+  <path d="M200 302 Q246 398 292 302" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="246" cy="339" r="6" fill="currentColor"/>
+  <line x1="228" y1="322" x2="264" y2="322" stroke="var(--mute)" stroke-width="1.2" marker-start="url(#d1-at)" marker-end="url(#d1-ah)"/>
+  <text x="318" y="326" font-size="13" fill="currentColor">vibrates in a</text>
+  <text x="318" y="343" font-size="13" fill="currentColor">harmonic well</text>
+
+  <!-- exchange arrows -->
+  <line x1="338" y1="120" x2="428" y2="120" stroke="currentColor" stroke-width="1.4" marker-start="url(#d1-at)" marker-end="url(#d1-ah)"/>
+  <text x="383" y="110" font-size="14" text-anchor="middle" fill="currentColor">energy</text>
+  <line x1="338" y1="182" x2="428" y2="182" stroke="currentColor" stroke-width="1.4" marker-start="url(#d1-at)" marker-end="url(#d1-ah)"/>
+  <text x="383" y="172" font-size="14" text-anchor="middle" fill="currentColor">atoms</text>
+
+  <!-- reservoir -->
+  <rect x="440" y="35" width="240" height="225" rx="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <text x="560" y="66" font-size="15" text-anchor="middle" fill="currentColor">reservoir<tspan dx="9" font-style="italic">T</tspan>, <tspan font-style="italic">μ</tspan></text>
+  <g fill="currentColor">
+    <circle cx="482" cy="112" r="6"/><circle cx="602" cy="100" r="6"/><circle cx="650" cy="158" r="6"/>
+    <circle cx="525" cy="172" r="6"/><circle cx="600" cy="214" r="6"/><circle cx="478" cy="232" r="6"/>
+  </g>
+</svg></div>
+   <figcaption>Figure 1. The model. The solid exchanges energy and atoms with the reservoir. An occupied site holds one atom that vibrates in its own harmonic well.</figcaption>
+  </figure>
+
+  <p>An empty site has energy zero. An atom on site \(i\), at position \(\mathbf r_i\) measured from the center of its site and with momentum \(\mathbf p_i\), has energy</p>
+  \[ \mathcal H_i=-\epsilon+\frac{\mathbf p_i^2}{2m}+\frac{\kappa\,\mathbf r_i^2}{2},\qquad \epsilon>0. \]
+  <p>The \(-\epsilon\) is the binding energy that makes the site attractive, and the other two terms are a three-dimensional harmonic oscillator. Atoms on different sites do not interact, and the wells are narrow and far enough apart that a bound atom vibrates only within its own well. Atoms still change sites, by leaving for the gas and landing elsewhere, so over time every pattern of filled sites is visited. We treat the motion classically. The energy and entropy of the solid itself are left out: it is only a frame that holds the sites.</p>
+  <figure>
+   <div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 330" role="img" aria-label="Energy of a site along one coordinate x. The empty site has energy 0. An occupied site is a parabolic well with its bottom at minus epsilon, quantised levels spaced by h-bar omega zero, and a typical thermal energy of about k_B T above the bottom." class="dia" font-family="inherit" fill="currentColor">
+  <defs>
+    <marker id="d2-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="currentColor"/>
+    </marker>
+    <marker id="d2-at" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10,1 L0,5 L10,9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- axes -->
+  <line x1="40" y1="300" x2="40" y2="28" stroke="currentColor" stroke-width="1.3" marker-end="url(#d2-ah)"/>
+  <line x1="40" y1="300" x2="545" y2="300" stroke="currentColor" stroke-width="1.3" marker-end="url(#d2-ah)"/>
+  <text x="50" y="34" font-size="14" fill="currentColor">energy</text>
+  <text x="552" y="305" font-size="15" font-style="italic" fill="currentColor">x</text>
+  <line x1="300" y1="300" x2="300" y2="305" stroke="currentColor" stroke-width="1.2"/>
+  <text x="300" y="320" font-size="13" text-anchor="middle" fill="var(--mute)">0</text>
+  <text x="34" y="95" font-size="14" text-anchor="end" fill="currentColor">0</text>
+  <text x="34" y="265" font-size="14" text-anchor="end" fill="currentColor">−ϵ</text>
+
+  <!-- energy 0: empty site -->
+  <line x1="40" y1="90" x2="530" y2="90" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="48" y="80" font-size="14" fill="currentColor">empty site: 0</text>
+
+  <!-- bottom reference -->
+  <line x1="40" y1="260" x2="300" y2="260" stroke="var(--rule)" stroke-width="1"/>
+
+  <!-- levels, spacing 26, first at 13 above bottom -->
+  <g stroke="var(--rule)" stroke-width="1.2">
+    <line x1="270" y1="247" x2="330" y2="247"/>
+    <line x1="247" y1="221" x2="353" y2="221"/>
+    <line x1="232" y1="195" x2="368" y2="195"/>
+    <line x1="220" y1="169" x2="380" y2="169"/>
+  </g>
+  <line x1="342" y1="219" x2="342" y2="197" stroke="var(--mute)" stroke-width="1.1" marker-start="url(#d2-at)" marker-end="url(#d2-ah)"/>
+  <text x="378" y="213" font-size="14" fill="currentColor">ħω<tspan dy="4" font-size="10">0</tspan><tspan dy="-4">&#8203;</tspan></text>
+
+  <!-- parabola  -ϵ + κx²/2 : bottom (300,260), ends at y=70 -->
+  <path d="M183 70 Q300 450 417 70" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <text x="426" y="80" font-size="14" fill="currentColor">−ϵ + κ<tspan font-style="italic">x</tspan>²/2</text>
+
+  <!-- binding energy ϵ -->
+  <line x1="150" y1="92" x2="150" y2="258" stroke="currentColor" stroke-width="1.3" marker-start="url(#d2-at)" marker-end="url(#d2-ah)"/>
+  <text x="140" y="172" font-size="14" text-anchor="end" fill="currentColor">ϵ</text>
+  <text x="140" y="190" font-size="13" text-anchor="end" fill="var(--mute)">(binding)</text>
+
+  <!-- thermal level -->
+  <line x1="206" y1="135" x2="394" y2="135" stroke="currentColor" stroke-width="1.5"/>
+  <text x="408" y="131" font-size="13" fill="currentColor">typical thermal energy</text>
+  <text x="408" y="148" font-size="13" fill="currentColor">~ <tspan font-style="italic">k</tspan><tspan dy="4" font-size="10">B</tspan><tspan dy="-4">&#8203;</tspan><tspan font-style="italic">T</tspan> above the bottom</text>
+</svg></div>
+   <figcaption>Figure 2. The energy of a site along one direction. An empty site has energy 0; a bound atom sits in a harmonic well whose bottom lies \(\epsilon\) lower. The faint lines mark where quantum levels would sit, \(\hbar\omega_0\) apart.</figcaption>
+  </figure>
+
+  <div class="tbl">
+   <table class="sym">
+    <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+    <tbody>
+     <tr><td>\(M,\ V\)</td><td>Number of sites and volume of the solid, both fixed</td></tr>
+     <tr><td>\(\epsilon,\ \kappa\)</td><td>Binding energy and spring constant of a site</td></tr>
+     <tr><td>\(\omega_0=\sqrt{\kappa/m}\)</td><td>Vibration frequency of a bound atom</td></tr>
+     <tr><td>\(\beta=1/k_BT\)</td><td>Inverse temperature</td></tr>
+     <tr><td>\(z=e^{\beta\mu}\)</td><td>Activity of the reservoir</td></tr>
+     <tr><td>\(q\), \(Q_N\), \(\Xi\)</td><td>Partition functions of one occupied site, of \(N\) atoms on \(M\) sites, and of the open solid</td></tr>
+     <tr><td>\(\theta=\langle N\rangle/M\)</td><td>Mean coverage, the fraction of sites that are filled</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <p>We will build the answer from small to large. First one site, then \(N\) atoms on \(M\) sites with the door to the reservoir closed, and only then open the door and let the reservoir decide how many atoms come in.</p>
+
+  <!-- ================================================================ -->
+  <h2>The partition function of one occupied site</h2>
+  <p>Start with a single occupied site. It is a small system of its own: one atom with a position \(\mathbf r\) and a momentum \(\mathbf p\), both three-dimensional. Its classical partition function sums the Boltzmann factor over every point of its phase space:</p>
+  <aside class="side"><b class="k">Why divide by h³</b><p>A phase-space volume \(d^3r\,d^3p\) has units of (length × momentum)³, and a partition function must be a pure number of states. Quantum mechanics says one state takes up a cell of size \(h\) per coordinate–momentum pair, so we divide by \(h^3\). The same factor puts \(\Lambda^3\) in the ideal gas. More on this in <a href="/questions/planck-constant/">Planck's constant and the partition function</a>.</p></aside>
+  \[ q(T)=\frac{1}{h^3}\int d^3r\int d^3p\;e^{-\beta\mathcal H(\mathbf r,\mathbf p)}. \]
+  <p>There is no \(1/N!\) here: there is one atom, sitting in a specific site.</p>
+  <p>The integral looks six-dimensional, but it falls apart into easy pieces. The energy is a sum of terms, \(-\epsilon\), then \(p_x^2/2m\), \(p_y^2/2m\), \(p_z^2/2m\), then \(\kappa x^2/2\), \(\kappa y^2/2\), \(\kappa z^2/2\), and each term depends on only one variable. There are no cross terms such as \(x\,p_x\) or \(x\,y\). So the Boltzmann factor is a product of one-variable factors, and the integral is a product of one-dimensional integrals:</p>
+  \[ q=\frac{e^{\beta\epsilon}}{h^3}\left[\int_{-\infty}^{\infty}e^{-\beta p_x^2/2m}\,dp_x\right]^3\left[\int_{-\infty}^{\infty}e^{-\beta\kappa x^2/2}\,dx\right]^3. \]
+  <p>Each bracket is a Gaussian integral. The momentum one has \(a=\beta/2m\) and gives \(\sqrt{2\pi m/\beta}\); the position one has \(a=\beta\kappa/2\) and gives \(\sqrt{2\pi/\beta\kappa}\). We may run the position integrals to \(\pm\infty\) because the well is steep enough that an atom never wanders far from the center of its site: the Gaussian tails beyond the site boundary are negligible.</p>
+  <aside class="side"><b class="k">Math trick · Gaussian integral</b><p>\[\int_{-\infty}^{\infty}e^{-ax^2}dx=\sqrt{\pi/a}.\]</p><p>Match the exponent to \(ax^2\) and read off \(a\). For \(e^{-\beta p^2/2m}\), \(a=\beta/2m\), so the integral is \(\sqrt{2\pi m/\beta}\).</p></aside>
+  <p>Multiplying them,</p>
+  \[ q=\frac{e^{\beta\epsilon}}{h^3}\left(\frac{2\pi m}{\beta}\cdot\frac{2\pi}{\beta\kappa}\right)^{3/2}=e^{\beta\epsilon}\left(\frac{2\pi}{h\beta\omega_0}\right)^3, \]
+  <p>and with \(h=2\pi\hbar\),</p>
+  <div class="box">
+  \[ q(T)=e^{\beta\epsilon}\left(\frac{k_BT}{\hbar\omega_0}\right)^3. \]
+  </div>
+  <p>Check the units: \(k_BT\) and \(\hbar\omega_0\) are both energies, and \(\beta\epsilon\) is a pure number, so \(q\) is dimensionless, as a partition function must be. The vibrational part even reads like a count of states. Each of the three directions contributes \(k_BT/\hbar\omega_0\), roughly the number of oscillator levels, spaced \(\hbar\omega_0\) apart, that fit within the thermal energy \(k_BT\). The factor \(e^{\beta\epsilon}\) is the reward for binding.</p>
+
+  <p>The mean energy of the atom follows from \(\ln q=\beta\epsilon+3\ln(k_BT/\hbar\omega_0)=\beta\epsilon-3\ln(\beta\hbar\omega_0)\):</p>
+  <aside class="side"><b class="k">Check · equipartition</b><p>The vibration has six quadratic terms, three in \(\mathbf p\) and three in \(\mathbf r\). Classically each one holds \(\tfrac12k_BT\) on average, so the motion holds \(3k_BT\), and the heat capacity of one bound atom is \(3k_B\).</p></aside>
+  \[ \bar e_1\equiv-\frac{\partial\ln q}{\partial\beta}=-\epsilon+3k_BT. \]
+  <p>This is the binding energy plus the thermal energy of the vibration.</p>
+
+  <p>The classical integral stands in for a sum over quantum levels spaced \(\hbar\omega_0\) apart (Figure 2), so it holds when many of them are thermally occupied, \(k_BT\gg\hbar\omega_0\). It fails as \(T\to0\): \(q_{\text{vib}}=(k_BT/\hbar\omega_0)^3\) drops below 1, fewer states than the single quantum ground state, and the vibrational entropy turns negative. Everything below assumes the high-temperature regime.</p>
+  <p class="next">One site is solved. A real solid has \(M\) of them, and the atoms are free to choose which ones to fill. Before letting atoms come and go, let us close the door and count.</p>
+
+  <!-- ================================================================ -->
+  <h2>The canonical partition function at fixed \(N\)</h2>
+  <p>Suppose exactly \(N\) atoms are inside, \(0\le N\le M\), and no atom can enter or leave. The atoms can still explore every choice of occupied sites. A microstate is therefore two things: which \(N\) sites are filled, and where in phase space each of those atoms is.</p>
+  <p>For a fixed set of filled sites, the atoms are independent, so the phase-space integral gives one factor of \(q\) per filled site, \(q^N\). Then we add up the occupancy patterns. Figure 3 lists them for 4 sites and 2 atoms.</p>
+  <figure>
+   <div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" role="img" aria-label="With M equal to 4 sites and N equal to 2 atoms there are 6 distinct arrangements, drawn as six rows of four sites. Labelled atoms would give 12, but swapping the two labels gives the same occupancy pattern, so 12 divided by 2 factorial equals 6." class="dia" font-family="inherit" fill="currentColor">
+  <text x="340" y="30" font-size="15" text-anchor="middle" fill="currentColor"><tspan font-style="italic">M</tspan> = 4 sites, <tspan font-style="italic">N</tspan> = 2 atoms → 6 arrangements</text>
+  <text x="58" y="83" font-size="13" text-anchor="end" fill="var(--mute)">1</text>
+  <circle cx="85" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="85" cy="78" r="5" fill="currentColor"/>
+  <circle cx="115" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="115" cy="78" r="5" fill="currentColor"/>
+  <circle cx="145" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="175" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <text x="268" y="83" font-size="13" text-anchor="end" fill="var(--mute)">2</text>
+  <circle cx="295" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="295" cy="78" r="5" fill="currentColor"/>
+  <circle cx="325" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="355" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="355" cy="78" r="5" fill="currentColor"/>
+  <circle cx="385" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <text x="478" y="83" font-size="13" text-anchor="end" fill="var(--mute)">3</text>
+  <circle cx="505" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="505" cy="78" r="5" fill="currentColor"/>
+  <circle cx="535" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="565" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="595" cy="78" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="595" cy="78" r="5" fill="currentColor"/>
+  <text x="58" y="135" font-size="13" text-anchor="end" fill="var(--mute)">4</text>
+  <circle cx="85" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="115" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="115" cy="130" r="5" fill="currentColor"/>
+  <circle cx="145" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="145" cy="130" r="5" fill="currentColor"/>
+  <circle cx="175" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <text x="268" y="135" font-size="13" text-anchor="end" fill="var(--mute)">5</text>
+  <circle cx="295" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="325" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="325" cy="130" r="5" fill="currentColor"/>
+  <circle cx="355" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="385" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="385" cy="130" r="5" fill="currentColor"/>
+  <text x="478" y="135" font-size="13" text-anchor="end" fill="var(--mute)">6</text>
+  <circle cx="505" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="535" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="565" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="565" cy="130" r="5" fill="currentColor"/>
+  <circle cx="595" cy="130" r="11" fill="var(--bg)" stroke="currentColor" stroke-width="1.3"/>
+  <circle cx="595" cy="130" r="5" fill="currentColor"/>
+  <text x="340" y="180" font-size="13" text-anchor="middle" fill="var(--mute)">(labelled atoms A, B would give 4·3 = 12; swapping A and B gives</text>
+  <text x="340" y="199" font-size="13" text-anchor="middle" fill="var(--mute)">the same occupancy pattern, so 12/2! = 6)</text>
+</svg></div>
+   <figcaption>Figure 3. What counts as a different state. The sites are at different places, so the patterns are different. The atoms are identical, so swapping two of them does not create a new pattern.</figcaption>
+  </figure>
+  <aside class="side"><b class="k">Math trick · counting patterns</b><p>Choosing which \(N\) of \(M\) distinct sites are filled is choosing a subset, and there are \(\binom MN=\dfrac{M!}{N!\,(M-N)!}\) subsets. For \(M=4,N=2\): \(4!/(2!\,2!)=6\).</p></aside>
+  <div class="box">
+  \[ Q_N(T)=\binom{M}{N}\,q^N. \]
+  </div>
+  <p>Should we also divide by \(N!\), as for an ideal gas? No. In an ideal gas we integrate each labelled particle over the whole volume, which counts every arrangement \(N!\) times, once for each way of putting labels on the atoms, so \(1/N!\) removes the overcount. Here we never labelled the atoms. We counted occupancy patterns, and a pattern is already label-free. If we had labelled them, there would be \(M(M-1)\cdots(M-N+1)=M!/(M-N)!\) ways to place atoms 1 through \(N\), and dividing by \(N!\) gives exactly \(\binom MN\). The \(N!\) is already inside the binomial coefficient, and dividing again would undercount.</p>
+
+  <h3>Helmholtz energy, mean energy and entropy</h3>
+  <p>The Helmholtz energy is</p>
+  \[ A_N=-k_BT\ln Q_N=-k_BT\ln\binom MN-N\epsilon-3Nk_BT\ln\frac{k_BT}{\hbar\omega_0}. \]
+  <p>The counting factor does not depend on \(\beta\), so it drops out of every \(\beta\) derivative. The mean energy and heat capacity come from the vibrations and binding alone:</p>
+  \[ \langle E\rangle_N=-\left(\frac{\partial\ln Q_N}{\partial\beta}\right)_N=N\,(3k_BT-\epsilon),\qquad C_{V,N}=\left(\frac{\partial\langle E\rangle_N}{\partial T}\right)_N=3Nk_B. \]
+  <p>That is \(N\) copies of the single atom. Where the counting does matter is the entropy. From \(S=(\langle E\rangle-A)/T\),</p>
+  \[ S_N=\underbrace{k_B\ln\binom MN}_{\text{configurational}}+\underbrace{3Nk_B\Big[1+\ln\frac{k_BT}{\hbar\omega_0}\Big]}_{\text{vibrational}}. \]
+  <p>The first piece is the entropy of not knowing which sites are filled. For large \(M\), \(N\), and \(M-N\), Stirling's approximation turns it into a smooth function of the fraction \(\theta=N/M\) of filled sites:</p>
+  <aside class="side"><b class="k">Math trick · Stirling</b><p>For large \(n\), \(\ln n!\approx n\ln n-n\). Apply it to all three factorials in \(\ln\binom MN\). The \(-n\) terms cancel because \(M-N-(M-N)=0\), and what is left is</p><p>\(-N\ln\frac NM-(M-N)\ln\frac{M-N}{M}\).</p></aside>
+  \[ S_{\text{conf}}=k_B\ln\binom MN\approx-Mk_B\big[\theta\ln\theta+(1-\theta)\ln(1-\theta)\big]. \]
+  <p>Per site, this is largest at half filling, where it equals \(k_B\ln2\): each site is then a fair coin. It is also symmetric under \(\theta\to1-\theta\), because atoms and vacancies play the same role.</p>
+  <p class="next">But we closed the door by hand. In the real solid nobody picks \(N\); atoms arrive and leave, and every \(N\) from 0 to \(M\) happens with some probability. To find those probabilities we have to ask the reservoir.</p>
+
+  <!-- ================================================================ -->
+  <h2>The grand canonical ensemble from the reservoir's entropy</h2>
+  <p>Treat the solid and the reservoir together as one isolated system with fixed total energy \(E_{\text{tot}}\) and total number of atoms \(N_{\text{tot}}\). For an isolated system we know the rule: every microstate of the whole is equally likely. Now fix the solid in one particular microstate \(s\), with energy \(E_s\) and \(N_s\) atoms. The reservoir is left with \(E_{\text{tot}}-E_s\) and \(N_{\text{tot}}-N_s\), and it can be in any of its \(\Omega_R\) microstates compatible with that. So the probability of \(s\) is proportional to how many ways the reservoir can accommodate it (Figure 4):</p>
+  <figure>
+   <div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-label="An isolated box with fixed total energy and atom number contains a small subsystem in state s with energy E_s and N_s atoms; the rest is a reservoir with E_tot minus E_s and N_tot minus N_s. Energy and atoms cross the subsystem wall. The probability of state s is proportional to the reservoir's number of states Omega_R evaluated at the remaining energy and atom number." class="dia" font-family="inherit" fill="currentColor">
+  <defs>
+    <marker id="d4-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="currentColor"/>
+    </marker>
+    <marker id="d4-at" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10,1 L0,5 L10,9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text x="30" y="32" font-size="14" fill="currentColor">isolated:<tspan dx="8" font-style="italic">E</tspan><tspan dy="4" font-size="10">tot</tspan><tspan dy="-4">&#8203;</tspan>, <tspan font-style="italic">N</tspan><tspan dy="4" font-size="10">tot</tspan><tspan dy="-4">&#8203;</tspan> fixed</text>
+
+  <!-- isolated outer wall (double line) -->
+  <rect x="30" y="46" width="620" height="216" rx="14" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  <rect x="35" y="51" width="610" height="206" rx="10" fill="none" stroke="currentColor" stroke-width="1"/>
+
+  <!-- subsystem -->
+  <rect x="80" y="92" width="200" height="124" rx="10" fill="var(--panel)" stroke="currentColor" stroke-width="1.4"/>
+  <text x="180" y="118" font-size="14" text-anchor="middle" fill="currentColor">subsystem, state <tspan font-style="italic">s</tspan></text>
+  <text x="180" y="139" font-size="14" text-anchor="middle" fill="currentColor"><tspan font-style="italic">E</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">&#8203;</tspan>, <tspan font-style="italic">N</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">&#8203;</tspan></text>
+  <g fill="var(--bg)" stroke="currentColor" stroke-width="1.3">
+    <circle cx="150" cy="182" r="11"/><circle cx="180" cy="182" r="11"/><circle cx="210" cy="182" r="11"/>
+  </g>
+  <circle cx="150" cy="182" r="5" fill="currentColor"/>
+  <circle cx="210" cy="182" r="5" fill="currentColor"/>
+
+  <!-- exchange across the subsystem wall -->
+  <line x1="252" y1="158" x2="316" y2="158" stroke="currentColor" stroke-width="1.4" marker-start="url(#d4-at)" marker-end="url(#d4-ah)"/>
+  <text x="324" y="163" font-size="14" fill="currentColor">energy</text>
+  <line x1="252" y1="196" x2="316" y2="196" stroke="currentColor" stroke-width="1.4" marker-start="url(#d4-at)" marker-end="url(#d4-ah)"/>
+  <text x="324" y="201" font-size="14" fill="currentColor">atoms</text>
+
+  <!-- reservoir -->
+  <text x="500" y="132" font-size="14" text-anchor="middle" fill="currentColor">reservoir</text>
+  <text x="500" y="156" font-size="14" text-anchor="middle" fill="currentColor"><tspan font-style="italic">E</tspan><tspan dy="4" font-size="10">tot</tspan><tspan dy="-4">&#8203;</tspan> − <tspan font-style="italic">E</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">&#8203;</tspan>,  <tspan font-style="italic">N</tspan><tspan dy="4" font-size="10">tot</tspan><tspan dy="-4">&#8203;</tspan> − <tspan font-style="italic">N</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">&#8203;</tspan></text>
+  <g fill="currentColor">
+    <circle cx="430" cy="88" r="5"/><circle cx="600" cy="96" r="5"/><circle cx="455" cy="214" r="5"/>
+    <circle cx="545" cy="198" r="5"/><circle cx="612" cy="232" r="5"/>
+  </g>
+
+  <text x="340" y="298" font-size="15" text-anchor="middle" fill="var(--mute)"><tspan font-style="italic">P</tspan>(<tspan font-style="italic">s</tspan>) ∝ Ω<tspan dy="4" font-size="10">R</tspan><tspan dy="-4">&#8203;</tspan>(<tspan font-style="italic">E</tspan><tspan dy="4" font-size="10">tot</tspan><tspan dy="-4">&#8203;</tspan> − <tspan font-style="italic">E</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">&#8203;</tspan>, <tspan font-style="italic">N</tspan><tspan dy="4" font-size="10">tot</tspan><tspan dy="-4">&#8203;</tspan> − <tspan font-style="italic">N</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4">&#8203;</tspan>)</text>
+</svg></div>
+   <figcaption>Figure 4. The solid (the subsystem) and the reservoir together form an isolated system. The more ways the reservoir has to hold what is left, the more likely the state of the solid.</figcaption>
+  </figure>
+  \[ P(s)\propto\Omega_R(E_{\text{tot}}-E_s,\;N_{\text{tot}}-N_s)=\exp\!\Big[S_R(E_{\text{tot}}-E_s,\;N_{\text{tot}}-N_s)/k_B\Big]. \]
+  <p>The solid is tiny next to the reservoir, so \(E_s\) and \(N_s\) are small changes to the reservoir's arguments. Expand the reservoir entropy to first order:</p>
+  <aside class="side"><b class="k">Math trick · first-order Taylor expansion</b><p>\[f(x-a,\,y-b)\approx f(x,y)-a\,\partial_xf-b\,\partial_yf\]</p><p>Why can we stop there? The second-order term in energy is \(\tfrac12E_s^2\,\partial^2S_R/\partial E^2=-E_s^2/(2T^2C_R)\), and the reservoir's heat capacity \(C_R\) grows with its size. For an infinitely large reservoir the correction vanishes.</p></aside>
+  \[ S_R(E_{\text{tot}}-E_s,N_{\text{tot}}-N_s)\approx S_R(E_{\text{tot}},N_{\text{tot}})-E_s\frac{\partial S_R}{\partial E}-N_s\frac{\partial S_R}{\partial N}=\text{const}-\frac{E_s}{T}+\frac{\mu N_s}{T}. \]
+  <aside class="side"><b class="k">Recall · entropy derivatives</b><p>From \(dS=\frac1T\,dE+\frac PT\,dV-\frac\mu T\,dN\): \(\partial S/\partial E=1/T\) and \(\partial S/\partial N=-\mu/T\). The derivatives are the reservoir's, so \(T\) and \(\mu\) are the reservoir's temperature and chemical potential, which it imposes on the solid.</p></aside>
+  <p>The constant is the same for every \(s\), so it goes into the normalization. Exponentiating,</p>
+  <div class="box">
+  \[ P(s)=\frac{e^{-\beta(E_s-\mu N_s)}}{\Xi}=\frac{z^{N_s}\,e^{-\beta E_s}}{\Xi},\qquad \Xi(T,\mu)=\sum_s z^{N_s}e^{-\beta E_s}. \]
+  </div>
+  <p>This is the grand canonical ensemble. The reservoir imposes \(T\) and \(\mu\); the rigid solid fixes \(M\) and \(V\). What fluctuates is the energy \(E\), the number of atoms \(N\), and which sites are filled. For our solid, "sum over \(s\)" means a sum over occupancy patterns together with a phase-space integral, with its \(1/h^3\), for each filled site, so \(P(s)\) is really a probability density in phase space.</p>
+
+  <p class="next">We now have the weight of every state. Adding them up gives \(\Xi\), and this solid lets us add them up in two different ways.</p>
+
+  <!-- ================================================================ -->
+  <h2>The grand partition function and the grand potential</h2>
+  <h3>Summing over particle numbers</h3>
+  <p>Collect all states with the same \(N\). Their weights share the factor \(z^N\), and the rest, \(\sum e^{-\beta E_s}\) over states with \(N\) atoms, is exactly the canonical \(Q_N\) we just built:</p>
+  <aside class="side"><b class="k">Math trick · binomial theorem</b><p>\[(a+b)^M=\sum_{N=0}^{M}\binom MN a^N b^{M-N}.\]</p><p>With \(a=zq\) and \(b=1\), the sum collapses into one power.</p></aside>
+  \[ \Xi=\sum_{N=0}^{M}z^NQ_N=\sum_{N=0}^{M}\binom MN(zq)^N=(1+zq)^M. \]
+  <h3>Summing site by site</h3>
+  <p>Because the sites are independent, both \(E\) and \(N\) are sums over sites, and the weight \(z^Ne^{-\beta E}\) is a product of one factor per site. A state is just a choice for every site. So sum over the options of one site and multiply. One site is either empty, with weight 1, or filled, with weight \(z\) times the integral over its well, which is \(zq\) (Figure 5):</p>
+  <figure>
+   <div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 215" role="img" aria-label="One site has two options: empty with weight 1, or occupied with weight z q, which equals e to the beta mu times e to the beta epsilon times (k_B T over h-bar omega zero) cubed. One site contributes 1 plus z q; M independent sites give Xi equals (1 plus z q) to the power M." class="dia" font-family="inherit" fill="currentColor">
+  <!-- empty -->
+  <text x="140" y="34" font-size="14" text-anchor="middle" fill="var(--mute)">empty</text>
+  <circle cx="140" cy="78" r="20" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+  <text x="140" y="134" font-size="15" text-anchor="middle" fill="currentColor">1</text>
+
+  <text x="280" y="92" font-size="30" text-anchor="middle" fill="currentColor">+</text>
+
+  <!-- occupied -->
+  <text x="420" y="34" font-size="14" text-anchor="middle" fill="var(--mute)">occupied</text>
+  <circle cx="420" cy="78" r="20" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="420" cy="78" r="9" fill="currentColor"/>
+  <text x="420" y="134" font-size="15" text-anchor="middle" fill="currentColor"><tspan font-style="italic">z q</tspan></text>
+  <text x="420" y="157" font-size="13" text-anchor="middle" fill="var(--mute)">= e<tspan dy="-6" font-size="10">βμ</tspan><tspan dy="6">&#8203;</tspan> · e<tspan dy="-6" font-size="10">βϵ</tspan><tspan dy="6">&#8203;</tspan> (<tspan font-style="italic">k</tspan><tspan dy="4" font-size="10">B</tspan><tspan dy="-4">&#8203;</tspan><tspan font-style="italic">T</tspan> / ħω<tspan dy="4" font-size="10">0</tspan><tspan dy="-4">&#8203;</tspan>)³</text>
+
+  <line x1="40" y1="178" x2="520" y2="178" stroke="var(--rule)" stroke-width="1"/>
+  <text x="280" y="202" font-size="14" text-anchor="middle" fill="currentColor">one site contributes (1 + <tspan font-style="italic">z q</tspan>);<tspan dx="12" font-style="italic">M</tspan> independent sites give Ξ = (1 + <tspan font-style="italic">z q</tspan>)<tspan dy="-6" font-size="10" font-style="italic">M</tspan><tspan dy="6">&#8203;</tspan></text>
+</svg></div>
+   <figcaption>Figure 5. One site, two options. Because the sites are independent, their sums multiply.</figcaption>
+  </figure>
+  \[ \Xi=\prod_{i=1}^{M}\big(1+zq\big)=(1+zq)^M. \]
+  <p>The two answers agree because they are the same sum, grouped in two ways. Expanding the product \((1+zq)(1+zq)\cdots(1+zq)\) means choosing the \(1\) or the \(zq\) term from every factor, which is exactly choosing which sites are filled. Collecting the terms with \(N\) factors of \(zq\) gives \(\binom MN(zq)^N\), the first route. Notice which one is easier. With \(N\) fixed, the sites are coupled by the constraint that they must add up to \(N\). Opening the door removes the constraint and the sites decouple. The grand canonical ensemble, which looks more complicated, is often the easier one to compute.</p>
+
+  <h3>The grand potential \(\Phi=-k_BT\ln\Xi\)</h3>
+  <p>In the canonical ensemble \(-k_BT\ln Q\) is the Helmholtz energy \(A\). The open-system counterpart is the grand potential</p>
+  <aside class="side"><b class="k">Why it is <span class="nt">Φ</span> · Gibbs entropy</b><p>Put \(P(s)\) into \(S=-k_B\sum_sP(s)\ln P(s)\). Since \(\ln P(s)=-\beta E_s+\beta\mu N_s-\ln\Xi\),</p><p>\(S=\dfrac{\langle E\rangle-\mu\langle N\rangle}{T}+k_B\ln\Xi\),</p><p>which rearranges to \(-k_BT\ln\Xi=\langle E\rangle-TS-\mu\langle N\rangle\).</p></aside>
+  <div class="box">
+  \[ \Phi\equiv-k_BT\ln\Xi=\langle E\rangle-TS-\mu\langle N\rangle=-Mk_BT\ln(1+zq). \]
+  </div>
+  <p>Its differential follows from that of the energy. With the solid's geometry fixed (fixed \(M\) and \(V\), so no \(P\,dV\) work),</p>
+  \[ d\Phi=-S\,dT-\langle N\rangle\,d\mu,\qquad\text{so}\qquad S=-\left(\frac{\partial\Phi}{\partial T}\right)_{\mu},\qquad \langle N\rangle=-\left(\frac{\partial\Phi}{\partial\mu}\right)_{T}. \]
+  <p>For a bulk fluid one would add \(-P\,dV\) and find \(\Phi=-PV\). Our solid is rigid, so \(V\) and \(M\) stay constant and the potential has only the two natural variables the reservoir sets, \(T\) and \(\mu\).</p>
+  <p class="next">Everything about the open solid is now inside \(\Phi\). The first question we can answer is the one we started with: how many atoms does it hold?</p>
+
+  <!-- ================================================================ -->
+  <h2>Coverage and particle-number fluctuations</h2>
+  <h3>Mean coverage: the Langmuir isotherm</h3>
+  <p>Differentiate \(\Phi=-Mk_BT\ln(1+zq)\) with respect to \(\mu\), using \(\partial z/\partial\mu=\beta z\):</p>
+  \[ \langle N\rangle=-\left(\frac{\partial\Phi}{\partial\mu}\right)_T=M\,\frac{zq}{1+zq},\qquad\text{so}\qquad \theta=\frac{zq}{1+zq}. \]
+  <aside class="side"><b class="k">Connection · Langmuir</b><p>If the reservoir is an ideal gas, \(\mu=\mu^\circ(T)+k_BT\ln(P/P^\circ)\), so \(z\propto P\) and \(\theta=KP/(1+KP)\): the Langmuir isotherm, with \(K\) holding the binding energy and the vibrations.</p></aside>
+  <p>This is the <a href="https://en.wikipedia.org/wiki/Langmuir_adsorption_model">Langmuir isotherm</a>. It has a clean reading: \(\theta/(1-\theta)=zq\), so \(zq\) is the odds that a given site is filled. The reservoir's push, \(z=e^{\beta\mu}\), is weighed against what the site offers, \(q\), which includes both the binding reward \(e^{\beta\epsilon}\) and the room to vibrate. Figure 6 shows the S-shaped curve. Half the sites are filled when \(zq=1\).</p>
+  <figure>
+   <div class="legend" aria-hidden="true"><span><i class="sw"></i>Coverage \(\theta\)</span><span><i class="sw d"></i>\(\operatorname{Var}(N)/M=\theta(1-\theta)\)</span><span><i class="sw r"></i>Half filled, \(zq=1\)</span></div>
+   <div class="card"><div class="fig"><svg id="gC" role="img" aria-label="Coverage and number variance per site against chemical potential"></svg></div></div>
+   <figcaption>Figure 6. Coverage against the chemical potential at \(k_BT=0.6\,\epsilon\). The dashed curve is the variance of \(N\) per site, largest at half filling, where the coverage is also steepest. That is not a coincidence, as we will see below.</figcaption>
+  </figure>
+
+  <h3>The binomial distribution of \(N\)</h3>
+  <p>The mean is only one number. The probability of finding exactly \(N\) atoms adds up the probabilities of all states with \(N\) atoms:</p>
+  \[ P(N)=\frac{z^NQ_N}{\Xi}=\binom MN\frac{(zq)^N}{(1+zq)^M}=\binom MN\theta^N(1-\theta)^{M-N}. \]
+  <p>This is a binomial distribution, as if each site were filled independently with probability \(\theta\), which is exactly what is happening. It is worth separating three probabilities that are easy to mix up:</p>
+  <ul>
+   <li>one full microstate (a specific pattern <em>and</em> specific positions and momenta) has probability density \(z^Ne^{-\beta E_s}/\Xi\);</li>
+   <li>one occupancy pattern, after integrating over the motion, has probability \(\theta^N(1-\theta)^{M-N}\);</li>
+   <li>the event "\(N\) atoms are inside" collects \(\binom MN\) patterns, so \(P(N)\) carries the binomial coefficient.</li>
+  </ul>
+  <p>At half filling, every single pattern has probability \(2^{-M}\), which vanishes exponentially as the solid grows. But the event \(N=M/2\) collects \(\binom{M}{M/2}\) of them, and by Stirling \(\ln\binom{M}{M/2}\approx M\ln2\), so the count almost cancels the \(2^{-M}\). A particular arrangement is essentially impossible; a particular count is not.</p>
+  <aside class="side"><b class="k">Math trick · sum of independent sites</b><p>Write \(N=\sum_i n_i\) with \(n_i=1\) if site \(i\) is filled. Each \(n_i\) has mean \(\theta\) and variance \(\langle n_i^2\rangle-\theta^2=\theta-\theta^2\). For independent variables, means and variances add.</p></aside>
+  <p>The binomial distribution has mean \(M\theta\) and variance \(M\theta(1-\theta)\):</p>
+  \[ \langle N\rangle=M\theta,\qquad\operatorname{Var}(N)=M\theta(1-\theta),\qquad\frac{\sigma_N}{\langle N\rangle}=\sqrt{\frac{1-\theta}{M\theta}}. \]
+  <p>Two things follow. The relative fluctuation shrinks like \(M^{-1/2}\), so a macroscopic solid has a sharp coverage. And at fixed \(M\) it grows as \(\theta\to0\): a nearly empty solid holds only a few atoms, and a few atoms come and go in large relative bursts.</p>
+
+  <h3>Number fluctuations set the response to \(\mu\)</h3>
+  <p>Figure 6 hinted that the coverage rises fastest exactly where \(N\) fluctuates most. Here is why, straight from the probabilities. Write the mean as a ratio of sums,</p>
+  \[ \langle N\rangle=\frac{\sum_N N\,z^NQ_N}{\sum_N z^NQ_N}, \]
+  <p>and differentiate with respect to \(\mu\) at fixed \(T\). Only \(z^N=e^{\beta\mu N}\) depends on \(\mu\), and \(\partial z^N/\partial\mu=\beta N z^N\). The quotient rule gives</p>
+  <aside class="side"><b class="k">Math trick · differentiating an average</b><p>If \(\langle X\rangle=\sum X w/\sum w\) and \(\partial w/\partial\lambda=Y w\), the quotient rule gives</p>\[\frac{\partial\langle X\rangle}{\partial\lambda}=\langle XY\rangle-\langle X\rangle\langle Y\rangle=\operatorname{Cov}(X,Y).\]<p>Here \(X=N\) and \(Y=\beta N\).</p></aside>
+  \[ \left(\frac{\partial\langle N\rangle}{\partial\mu}\right)_T=\beta\left[\frac{\sum N^2z^NQ_N}{\Xi}-\Big(\frac{\sum Nz^NQ_N}{\Xi}\Big)^2\right]=\beta\,\operatorname{Var}(N). \]
+  <aside class="side"><b class="k">Math trick · slope of the isotherm</b><p>From \(\theta=zq/(1+zq)\), \(d\theta=\theta(1-\theta)\,d\ln(zq)\). With \(\ln(zq)=\beta\mu+\ln q\), \((\partial\theta/\partial\mu)_T=\beta\theta(1-\theta)\).</p></aside>
+  <p>For our solid, \(\beta M\theta(1-\theta)\), which matches the slope of the curve in Figure 6. The sign carries a stability statement. A variance cannot be negative, so \(\langle N\rangle\) never decreases when the reservoir pushes harder. This is the statistical face of the stability condition \((\partial\mu/\partial N)_{T,V}>0\) (here also at fixed \(M\)): adding atoms to a stable system raises its chemical potential, so a solid that holds too many atoms pushes the extra ones back to the reservoir. If the slope were negative, an extra atom would invite still more, and the solid would run away from equilibrium instead of returning to it. The same fluctuation that makes \(N\) noisy is what lets the solid respond to \(\mu\).</p>
+
+  <h3>The dilute limit and the Poisson distribution</h3>
+  <p>For an ideal gas, the number of molecules in an open volume is Poisson distributed, with \(\operatorname{Var}(N)=\langle N\rangle\). Our solid has \(\operatorname{Var}(N)/\langle N\rangle=1-\theta\), always less than 1, because single occupancy forbids crowding: a filled site cannot take a second atom.</p>
+  <aside class="side"><b class="k">Math trick · binomial to Poisson</b><p>Let \(M\to\infty\) and \(\theta\to0\) with \(\lambda=M\theta\) fixed. Then \(\binom MN\theta^N\to\lambda^N/N!\) and \((1-\theta)^{M-N}\to e^{-\lambda}\), so</p><p>\(P(N)\to\lambda^Ne^{-\lambda}/N!\).</p></aside>
+  <aside class="side"><b class="k">Math trick · why a Gaussian</b><p>Expand \(\ln P(N)\) to second order about its peak at \(N^*=M\theta\), as for \(p(E)\) in the canonical ensemble. Using Stirling, the second derivative is \(-1/[M\theta(1-\theta)]\), so \(P(N)\approx\) a Gaussian with variance \(M\theta(1-\theta)\).</p></aside>
+  <p>In the dilute limit, \(\theta\ll1\), atoms almost never compete for a site, the exclusion becomes invisible, and \(P(N)\) approaches the Poisson form. At fixed \(0<\theta<1\) with \(M\to\infty\), it does not: the distribution becomes a narrow Gaussian peak of relative width \(\sqrt{(1-\theta)/M\theta}\to0\), but its variance stays a factor \(1-\theta\) below the Poisson value (Figure 7). So a large solid has a sharp coverage, which is why thermodynamics can treat \(N\) as a definite number, yet its fluctuations never become gas-like.</p>
+  <figure>
+   <div class="legend" aria-hidden="true"><span><i class="sw b"></i>Exact binomial \(P(N)\)</span><span><i class="sw d"></i>Poisson with the same mean</span></div>
+   <div class="two">
+    <div class="card"><h4>Dilute, \(\theta=0.05\)</h4><div class="fig"><svg id="gD1" role="img" aria-label="Particle number distribution at five percent coverage with a Poisson comparison"></svg></div></div>
+    <div class="card"><h4>Half filled, \(\theta=0.5\)</h4><div class="fig"><svg id="gD2" role="img" aria-label="Particle number distribution at half coverage with a Poisson comparison"></svg></div></div>
+   </div>
+   <figcaption>Figure 7. \(P(N)\) for \(M=48\) sites. In the dilute case the binomial and the Poisson nearly coincide. At half filling the binomial is visibly narrower: its variance \(M\theta(1-\theta)\) is half the Poisson value \(M\theta\).</figcaption>
+  </figure>
+  <p class="next">That completes the story. The lab below lets you move the temperature, the chemical potential and the number of sites, and watch the coverage and the distribution of \(N\) respond.</p>
+
+ </div>
+</main>
+
+<section class="band lab" aria-label="Interactive lab">
+ <div class="read">
+  <h2>Interactive lab</h2>
+  <p>All quantities are in reduced units: temperature \(t=k_BT/\epsilon\), chemical potential \(u=\mu/\epsilon\), and \(\hbar\omega_0=0.02\,\epsilon\). Everything is computed from the formulas above.</p>
+  <div class="ctl">
+   <div class="sl"><label for="sT"><span>Temperature \(k_BT/\epsilon\)</span><output id="oT"></output></label><input type="range" id="sT" min="0.1" max="1.2" step="0.01" value="0.6"></div>
+   <div class="sl"><label for="sU"><span>Chemical potential \(\mu/\epsilon\)</span><output id="oU"></output></label><input type="range" id="sU" min="-15" max="-1" step="0.02" value="-7.12"></div>
+   <div class="sl"><label for="sM"><span>Number of sites \(M\)</span><output id="oM"></output></label><input type="range" id="sM" min="4" max="200" step="1" value="48"></div>
+  </div>
+  <div class="stats">
+   <div><b>Coverage θ</b><span id="vTh"></span></div>
+   <div><b>Mean ⟨N⟩ ± σ<sub>N</sub></b><span id="vN"></span></div>
+   <div><b>σ<sub>N</sub> / ⟨N⟩</b><span id="vRel"></span></div>
+   <div><b>Var(N) / ⟨N⟩</b><span id="vFano"></span></div>
+  </div>
+  <p class="warn" id="warn"></p>
+  <div class="legend" aria-hidden="true"><span><i class="sw b"></i>Exact binomial \(P(N)\)</span><span><i class="sw d"></i>Poisson with the same mean</span></div>
+  <div class="card"><h4>Distribution of the number of atoms</h4><div class="fig"><svg id="gL1" role="img" aria-label="Distribution of the number of adsorbed atoms with a Poisson comparison"></svg></div></div>
+  <p class="note">Try a dilute solid (\(\mu\) low) and watch the binomial merge with the Poisson. Then raise \(M\) at half filling: the distribution narrows relative to its mean, but it never becomes Poisson.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="read">
+  <h2 style="margin-top:0">Summary of results</h2>
+  <p>Each row lists the general result and the variables its derivatives hold fixed, next to what it gives for this solid.</p>
+  <div class="tbl">
+   <table>
+    <thead><tr><th>Quantity</th><th>General result</th><th>For this solid</th></tr></thead>
+    <tbody>
+     <tr><td>One site</td><td>\(q=\frac1{h^3}\int e^{-\beta\mathcal H}d^3r\,d^3p\)</td><td>\(e^{\beta\epsilon}(k_BT/\hbar\omega_0)^3\)</td></tr>
+     <tr><td>Closed solid</td><td>\(Q_N\), \(A_N=-k_BT\ln Q_N\)</td><td>\(\binom MNq^N\)</td></tr>
+     <tr><td>Open solid</td><td>\(\Xi=\sum_Nz^NQ_N\), \(\Phi=-k_BT\ln\Xi\)</td><td>\((1+zq)^M\)</td></tr>
+     <tr><td>Mean number</td><td>\(\langle N\rangle=-(\partial\Phi/\partial\mu)_T\)</td><td>\(M\,zq/(1+zq)\)</td></tr>
+     <tr><td>Number fluctuations</td><td>\(\operatorname{Var}N=k_BT\,(\partial\langle N\rangle/\partial\mu)_T\)</td><td>\(M\theta(1-\theta)\)</td></tr>
+     <tr><td>Closed-solid heat capacity</td><td>\(C_{V,N}=(\partial\langle E\rangle_N/\partial T)_N\)</td><td>\(3Nk_B\)</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p>The model is small enough to solve exactly, yet it carries the main ideas of equilibrium statistical mechanics: a partition function is a count of states, a reservoir sets the weights, independence turns sums into products, and every fluctuation is a response in disguise.</p>
+ </div>
+</section>
+
+<footer class="band"><div class="read">By <a href="{% endraw %}{{ '/' | relative_url }}{% raw %}">Zhe Li</a>. Worked out from a practice problem for a graduate thermodynamics course. The notation follows M. Scott Shell, <em>Thermodynamics and Statistical Mechanics: An Integrated Approach</em> (Cambridge, 2015).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* outline: number and link every h2 and h3, matching the CSS counters */
+{const ol=$('toc');let cur=null,i=0,j=0;
+ for(const h of document.querySelectorAll('main h2, main h3, .lab h2, section.band h2')){
+  const li=document.createElement('li'),a=document.createElement('a'),n=document.createElement('span'),t=document.createElement('span');n.className='num';t.textContent=h.textContent;
+  if(h.tagName==='H2'){i++;j=0;h.id='s'+i;n.textContent=i+'.';a.href='#s'+i;a.append(n,t);li.append(a);cur=document.createElement('ol');li.append(cur);ol.append(li)}
+  else{j++;h.id='s'+i+'-'+j;n.textContent=i+'.'+j;a.href='#'+h.id;a.append(n,t);li.append(a);cur.append(li)}}
+ for(const o of ol.querySelectorAll('ol'))if(!o.children.length)o.remove()}
+const AL=0.02; /* hbar*omega0 / epsilon */
+const lnOdds=(t,u)=>(u+1)/t+3*Math.log(t/AL); /* ln(zq) */
+const theta=(t,u)=>1/(1+Math.exp(-lnOdds(t,u)));
+const fmt=v=>{const a=Math.abs(v);if(a===0)return'0';if(a>=100)return v.toFixed(0);if(a>=10)return(+v.toFixed(1)).toString();return(+v.toFixed(2)).toString()};
+/* log of the binomial pmf and the Poisson pmf, by recursion, for N = 0..M */
+function binom(M,th){const o=[];let l=M*Math.log1p(-th);const r=Math.log(th)-Math.log1p(-th);for(let N=0;N<=M;N++){o.push(Math.exp(l));l+=Math.log(M-N)-Math.log(N+1)+r}return o}
+function poisson(lam,n){const o=[];let l=-lam;for(let N=0;N<=n;N++){o.push(Math.exp(l));l+=Math.log(lam)-Math.log(N+1)}return o}
+function ticks(a,b,n){const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=s/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,o=[];for(let v=Math.ceil(a/st)*st;v<=b+st*1e-9;v+=st)o.push(+v.toFixed(10));return o}
+/* axes and grid; body(X,Y,box) returns {lines, top} */
+function frame(id,o,body){
+ const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=o.L||44,Rt=12,T=20,B=38,w=W-L-Rt,h=H-T-B;
+ const X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*w,Y=v=>T+(o.y[1]-v)/(o.y[1]-o.y[0])*h;
+ let g=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T-2}" width="${w}" height="${h+4}"/></clipPath></defs>`;
+ g+=o.yt.map(v=>`<line class="${Math.abs(v)<1e-12?'zero':'grid'}" x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${(o.fy||fmt)(v)}</text>`).join('');
+ g+=`<line class="zero" x1="${L}" x2="${L+w}" y1="${T+h}" y2="${T+h}"/>`;
+ g+=o.xt.map(v=>`<line class="tick" x1="${X(v)}" x2="${X(v)}" y1="${T+h}" y2="${T+h+4}"/><text x="${X(v)}" y="${T+h+17}" text-anchor="middle">${(o.fx||fmt)(v)}</text>`).join('');
+ g+=`<text class="lbl" x="${L+w}" y="${H-3}" text-anchor="end">${o.xl}</text>`;
+ const b=body(X,Y,{L,T,w,h});
+ s.innerHTML=g+`<g clip-path="url(#${id}c)">${b.lines||''}</g>${b.top||''}`;
+}
+function curve(f,xr,X,Y,c,n=240){let d='',pen=false;for(let i=0;i<=n;i++){const v=xr[0]+(xr[1]-xr[0])*i/n,y=f(v);if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+X(v).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return`<path class="${c}" d="${d}"/>`}
+function bars(P,n0,n1,X,Y){let o='';const bw=Math.max(1,(X(1)-X(0))*0.72);for(let N=n0;N<=n1;N++)if(P[N]>1e-6)o+=`<rect class="bar" x="${(X(N)-bw/2).toFixed(1)}" y="${Y(P[N]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0)-Y(P[N])).toFixed(1)}"/>`;return o}
+function poly(P,n0,n1,X,Y,c){let d='';for(let N=n0;N<=n1;N++)d+=(N>n0?'L':'M')+X(N).toFixed(1)+' '+Y(P[N]).toFixed(1);return`<path class="${c}" d="${d}"/>`}
+/* number distribution with Poisson overlay */
+function pnPlot(id,M,th){
+ const P=binom(M,th),m=M*th,sd=Math.sqrt(m*(1-th)),wd=Math.max(4,4.5*Math.sqrt(Math.max(m,1)));
+ const n0=Math.max(0,Math.floor(m-wd)),n1=Math.min(M,Math.ceil(m+wd)),Q=poisson(m,n1);
+ const top=Math.max(...P.slice(n0,n1+1),...Q.slice(n0,n1+1))*1.12;
+ frame(id,{x:[n0-0.7,n1+0.7],y:[0,top],xt:ticks(n0,n1,6).filter(v=>Number.isInteger(v)),yt:ticks(0,top,4),xl:'N',L:46},(X,Y)=>({lines:bars(P,n0,n1,X,Y)+poly(Q,n0,n1,X,Y,'dash')}));
+}
+const st={t:0.6,u:-7.12,M:48};
+function staticPlots(){
+ /* Figure 6: coverage and number variance per site at t = 0.6 */
+ const t=0.6,uh=-1-3*t*Math.log(t/AL);
+ frame('gC',{x:[-10.5,-3.5],y:[0,1],xt:[-10,-9,-8,-7,-6,-5,-4],yt:[0,0.25,0.5,0.75,1],xl:'μ / ϵ'},(X,Y)=>({lines:curve(u=>theta(t,u),[-10.5,-3.5],X,Y,'val')+curve(u=>{const th=theta(t,u);return th*(1-th)},[-10.5,-3.5],X,Y,'dash'),
+  top:`<circle class="ring" cx="${X(uh)}" cy="${Y(0.5)}" r="6"/><text class="lbl" x="${X(uh)+10}" y="${Y(0.5)+16}">zq = 1</text>`}));
+ /* Figure 7: P(N) at 5% and 50% coverage */
+ pnPlot('gD1',48,0.05);pnPlot('gD2',48,0.5);
+}
+function lab(){
+ const {t,u,M}=st,th=theta(t,u),N=M*th,vN=N*(1-th),sd=Math.sqrt(vN);
+ $('oT').textContent=t.toFixed(2);$('oU').textContent=u.toFixed(2);$('oM').textContent=M;
+ $('vTh').textContent=th<1e-3||th>0.999?th.toExponential(2):th.toFixed(3);
+ $('vN').textContent=N.toFixed(1)+' ± '+sd.toFixed(1);
+ $('vRel').textContent=N>0?(sd/N).toFixed(3):'–';
+ $('vFano').textContent=(1-th).toFixed(3);
+ $('warn').textContent=t/AL<10?`k_BT/ħω₀ = ${(t/AL).toFixed(1)}: the classical oscillator is getting rough at this temperature.`:'';
+ pnPlot('gL1',M,Math.min(Math.max(th,1e-9),1-1e-9));
+}
+for(const [id,k] of [['sT','t'],['sU','u'],['sM','M']])$(id).addEventListener('input',e=>{st[k]=+e.target.value;lab()});
+function all(){staticPlots();lab()}
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(all)});
+for(const id of ['gC','gD1','gD2','gL1'])ro.observe($(id));
+all();
+}
+</script>
+</body>
+</html>{% endraw %}
