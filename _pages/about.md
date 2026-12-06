@@ -14,7 +14,9 @@ subtitle: Ph.D. Student · <a href='https://cbe.princeton.edu/'>Chemical and Bio
 <img class="portrait-dither" src="{{ '/assets/pixel/portrait-dither.png' | relative_url | bust_file_cache }}" width="200" height="250" alt="Portrait of Zhe Li">
 <img class="portrait-photo" src="{{ '/assets/pixel/portrait-photo.webp' | relative_url | bust_file_cache }}" width="200" height="250" alt="">
 </label>
-<div class="social"><div class="contact-icons">{% social_links %}</div></div>
+{%- comment -%} The theme titles each icon after its setting's name ("Github username"); show the site's name instead. {%- endcomment -%}
+{%- capture social_icons %}{% social_links %}{% endcapture -%}
+<div class="social"><div class="contact-icons">{{ social_icons | replace: "title='Scholar userid'", "title='Google Scholar'" | replace: "title='Github username'", "title='GitHub'" | replace: "title='Linkedin username'", "title='LinkedIn'" }}</div></div>
 </div>
 
 <div class="home-text" markdown="1">
