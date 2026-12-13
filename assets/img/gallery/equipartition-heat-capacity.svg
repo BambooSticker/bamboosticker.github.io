@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Thumbnail: a bent three-atom molecule with a curved rotation arrow and small vibration arrows, next to a heat-capacity curve that steps up from one plateau to a higher one." class="dia">
+  <defs>
+    <marker id="th-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#111"/>
+    </marker>
+    <marker id="th-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="#595959"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="400" height="300" fill="#ffffff"/>
+  <g transform="translate(4,-30)">
+  <!-- rotation arrow -->
+  <path d="M48.1,150.5 A105,105 0 0 1 221.9,150.5" fill="none" stroke="#111" stroke-width="2.6" marker-end="url(#th-ah)"/>
+  <!-- molecule -->
+  <g stroke="#111" stroke-width="6" stroke-linecap="round">
+    <line x1="135" y1="182" x2="75" y2="227"/>
+    <line x1="135" y1="182" x2="195" y2="227"/>
+  </g>
+  <circle cx="75" cy="227" r="18" fill="#ffffff" stroke="#111" stroke-width="2.6"/>
+  <circle cx="195" cy="227" r="18" fill="#ffffff" stroke="#111" stroke-width="2.6"/>
+  <circle cx="135" cy="182" r="25" fill="#111"/>
+  <!-- vibration arrows, along the bonds -->
+  <g stroke="#595959" stroke-width="2.4">
+    <line x1="56.6" y1="245.8" x2="42.2" y2="256.6" marker-end="url(#th-am)"/>
+    <line x1="213.4" y1="245.8" x2="227.8" y2="256.6" marker-end="url(#th-am)"/>
+    <line x1="135" y1="148" x2="135" y2="132" marker-end="url(#th-am)"/>
+  </g>
+  <!-- small c_v curve: two plateaus -->
+  <g fill="none" stroke="#111">
+    <line x1="272" y1="214" x2="382" y2="214" stroke-width="2" marker-end="url(#th-ah)"/>
+    <line x1="272" y1="214" x2="272" y2="96" stroke-width="2" marker-end="url(#th-ah)"/>
+    <line x1="272" y1="128" x2="376" y2="128" stroke="#d9d9d9" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <line x1="272" y1="182" x2="376" y2="182" stroke="#d9d9d9" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <path d="M276,182 H302 C322,182 326,128 346,128 H374" stroke-width="3"/>
+  </g>
+  </g>
+</svg>
