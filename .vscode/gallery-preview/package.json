@@ -1,0 +1,11 @@
+{
+  "name": "gallery-preview",
+  "displayName": "Gallery preview",
+  "description": "Used by write-blog: opens a gallery page's text on the left and its live preview on the right.",
+  "publisher": "local",
+  "version": "0.2.0",
+  "private": true,
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onUri"]
+}

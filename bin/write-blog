@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Open a gallery page for writing in VS Code (the _models folder): the text on the left, the live preview on the right.
+#
+#   write-blog <slug>            an existing page, e.g. write-blog my-topic
+#   write-blog <slug> "Title"    a new page: made with bin/new-page first
+#   write-blog                   list the pages
+#
+# Runs from any folder: ~/.local/bin/write-blog is a link to this file.
+#
+# Starts the preview server (bin/preview, in a VS Code terminal) if it is not running yet.
+# The first run installs a tiny VS Code extension from .vscode/gallery-preview/ that does the window layout.
+set -euo pipefail
+
+root="$(cd "$(dirname "$(realpath "$0")")/.." && pwd)" # works through the link in ~/.local/bin
+port=4000
+
+if [ $# -eq 0 ]; then
+  echo "usage: write-blog <slug> [\"Title\" for a new page]"
+  echo "pages:"
+  for f in "$root"/_models/*/*.md "$root"/_models/[!_]*.md; do
+    [ -e "$f" ] && echo "  $(basename "$f" .md)"
+  done
+  exit 0
+fi
+
+slug="$1"
+page="$root/_models/$slug/$slug.md"
+[ -e "$page" ] || [ ! -e "$root/_models/$slug.md" ] || page="$root/_models/$slug.md"
+if [ ! -e "$page" ]; then
+  if [ $# -ge 2 ]; then
+    "$root/bin/new-page" "$slug" "$2"
+  else
+    echo "no page _models/$slug/$slug.md. To start one: write-blog $slug \"Title\"" >&2
+    exit 1
+  fi
+fi
+
+if ! command -v code >/dev/null; then
+  echo "the 'code' command is missing: in VS Code run 'Shell Command: Install 'code' command in PATH'" >&2
+  exit 1
+fi
+
+# the helper extension, installed or updated when its version changes
+ext="$root/.vscode/gallery-preview"
+version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ext/package.json")"
+if ! code --list-extensions --show-versions 2>/dev/null | grep -qx "local.gallery-preview@$version"; then
+  tmp="$(mktemp -d)"
+  mkdir -p "$tmp/extension"
+  cp "$ext/package.json" "$ext/extension.js" "$tmp/extension/"
+  cat >"$tmp/extension.vsixmanifest" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+  <Metadata>
+    <Identity Language="en-US" Id="gallery-preview" Version="$version" Publisher="local" />
+    <DisplayName>Gallery preview</DisplayName>
+    <Description xml:space="preserve">Used by write-blog in the website repo.</Description>
+    <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.100.0" /></Properties>
+  </Metadata>
+  <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code" /></Installation>
+  <Dependencies />
+  <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" /></Assets>
+</PackageManifest>
+EOF
+  cat >"$tmp/[Content_Types].xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json" /><Default Extension=".js" ContentType="application/javascript" /><Default Extension=".vsixmanifest" ContentType="text/xml" /><Default Extension=".xml" ContentType="text/xml" /></Types>
+EOF
+  (cd "$tmp" && zip -qr gallery-preview.vsix "[Content_Types].xml" extension.vsixmanifest extension)
+  code --install-extension "$tmp/gallery-preview.vsix" --force >/dev/null 2>&1 ||
+    { echo "could not install $tmp/gallery-preview.vsix in VS Code" >&2; exit 1; }
+  rm -rf "$tmp"
+  echo "installed the VS Code helper (local.gallery-preview $version)"
+  sleep 3 # let a running VS Code pick it up
+fi
+
+# a preview server started before the last change to _plugins/ or _config*.yml renders pages the old way:
+# stop it, and the helper starts a fresh one
+pid="$(lsof -nP -t -iTCP:$port -sTCP:LISTEN 2>/dev/null | head -1 || true)"
+if [ -n "$pid" ] && ps -o command= -p "$pid" | grep -q 'jekyll serve'; then
+  started="$(LC_ALL=C date -j -f '%a %b %d %T %Y' "$(LC_ALL=C ps -o lstart= -p "$pid" | xargs)" +%s 2>/dev/null || echo 0)"
+  changed="$(stat -f %m "$root"/_plugins/* "$root"/_config.yml "$root"/_config_dev.yml | sort -n | tail -1)"
+  if [ "$changed" -gt "$started" ]; then
+    echo "the running preview is older than the last plugin or config change: restarting it"
+    "$root/bin/preview" --stop
+  fi
+fi
+
+# the page's address: its permalink, else /gallery/<slug>/
+permalink="$(sed -n '2,/^---$/s/^permalink: *//p' "$page" | head -1)"
+url="http://localhost:$port${permalink:-/gallery/$slug/}"
+
+enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"; }
+code "$root/_models"
+code --open-url "vscode://local.gallery-preview/open?page=$(enc "$page")&root=$(enc "$root")&url=$(enc "$url")"
+echo "opening $page"
+echo "preview  $url"

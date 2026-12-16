@@ -1,0 +1,9 @@
+{
+  // VS Code settings when write-blog opens _models/ as the workspace.
+  "[markdown]": {
+    "editor.wordWrap": "on",
+    "editor.quickSuggestions": { "other": false, "comments": false, "strings": false }
+  },
+  "files.associations": { "**/*.html": "html" },
+  "files.exclude": { "**/.DS_Store": true, ".vscode": true }
+}

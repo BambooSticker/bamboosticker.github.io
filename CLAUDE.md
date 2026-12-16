@@ -46,3 +46,35 @@ Other gates:
 ## Gem version pins
 
 `Gemfile` pins every `al-*` gem to an exact released version in `group :al_folio_plugins`, and `_config.yml` lists the same gems under `plugins:`. Read the current pins from the `Gemfile` rather than trusting any version quoted in prose — including here. To test a gem fix against this site, repoint the `Gemfile` at a sibling checkout (`path:`, `git:`, or `branch:`) and `bundle install`; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#working-on-a-gem-alongside-the-starter). Revert the pin before committing.
+
+## This site: gallery pages and the writing setup
+
+This repo is Zhe's own site (https://github.com/BambooSticker/bamboosticker.github.io), built from the al-folio starter. Its effective baseurl is empty (pages live at `http://localhost:4000/...`), unlike the starter notes above. When Zhe says "blog" they mean a **model gallery page**; the site has no other blog section.
+
+### How gallery pages work
+
+- Each page is one folder, `_models/<slug>/`, holding `<slug>.md` (Markdown + LaTeX-style blocks, `layout: gallery-page`) and one `<id>.html` per figure. `_style.html` and `_script.html` in that folder are optional page-wide CSS and JS. The page is served at `/gallery/<slug>/`.
+- `_plugins/gallery_markup.rb` turns the blocks (`\begin{side}`, `\begin{figure}`, `\begin{table}`, `\begin{result}`, `\begin{problem}`, `\begin{lab}`, `\next`, `\ref`) into HTML, inserts the figure files, and keeps them from being published on their own. `_layouts/gallery-page.liquid`, `assets/css/gallery-page.css` and `assets/js/gallery-page.js` (plot helpers as `window.GP`) are the rest. The full command list is the comment at the top of `_models/_page-template.md`.
+- **Every new page starts from the template:** `bin/new-page <slug> "Title"` (or `write-blog <slug> "Title"`) copies `_models/_page-template.md`. Never hand-build a page as raw HTML. Follow the look of `adsorption-grand-canonical` and `equipartition-heat-capacity`, not the four older pages (which keep their own stylesheet via `shared_style: false`).
+- **When Zhe writes the text, never edit their prose** in `<slug>.md`. Build figures only, as `_models/<slug>/<id>.html`, with the `gallery-figure` skill (`.agents/skills/gallery-figure/SKILL.md`). Point out math errors in chat instead of fixing them.
+- A running preview server never reloads `_plugins/` or `_config*.yml`. After changing either, restart it (`bin/preview` replaces a running one). Stale servers show figures as "pending" boxes or pages without styles.
+
+### Setting up the writing environment on a new Mac
+
+Zhe writes pages with `write-blog <slug>`: VS Code opens `_models/` with the text on the left and the live page in VS Code's integrated browser on the right, reloading on every save. To set this up on another Mac, do these steps in order and check each one. Only macOS is supported (the scripts use `lsof`, BSD `stat` and `date`).
+
+1. **Repo.** If it isn't cloned yet: `git clone https://github.com/BambooSticker/bamboosticker.github.io ~/Documents/website`. Any location works; the scripts find the repo from their own path.
+2. **Ruby.** `brew install ruby` (Homebrew Ruby, not the system one). Then, in the repo: `PATH="$(brew --prefix ruby)/bin:$PATH" bundle install`. `bin/preview` puts Homebrew Ruby on the PATH by itself (`/opt/homebrew` on Apple silicon, `/usr/local` on Intel).
+3. **Command-line tools the scripts use:** `python3`, `zip`, `lsof` and `realpath` (all present on macOS 13+ with the Xcode command line tools: `xcode-select --install` if `python3` is missing). Jupyter and ImageMagick are not needed for the preview: `_config_dev.yml` skips the notebook pages and turns ImageMagick off.
+4. **VS Code** 1.137 or newer, for its integrated browser (older versions fall back to Simple Browser). Its `code` command must be on the PATH: in VS Code, run *Shell Command: Install 'code' command in PATH* from the command palette. Check with `code --version`.
+5. **The `write-blog` command.** `mkdir -p ~/.local/bin && ln -sf "<repo>/bin/write-blog" ~/.local/bin/write-blog`. Make sure `~/.local/bin` is on the PATH of a new terminal (`zsh -lic 'command -v write-blog'`); if not, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc`.
+6. **Preview check.** `bin/preview` in the repo, wait for "Server running", then `curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/gallery/equipartition-heat-capacity/` must print 200, and the page must contain `<svg` and no `class="pending"`. Stop it with `bin/preview --stop`.
+7. **First `write-blog` run.** `write-blog` alone must list the pages. `write-blog equipartition-heat-capacity` builds and installs the helper extension `local.gallery-preview` from `.vscode/gallery-preview/` (check: `code --list-extensions --show-versions | grep gallery-preview`), opens VS Code on `_models/`, starts the preview in a terminal called *Gallery preview*, and opens the page on the right. Ask Zhe to confirm the layout; you can't see the screen.
+
+How `write-blog` works, for debugging: `bin/write-blog` creates the page if asked, installs or updates the helper when its `version` in `.vscode/gallery-preview/package.json` changes, stops a preview server that is older than the last change to `_plugins/` or `_config*.yml`, runs `code <repo>/_models`, and then `code --open-url "vscode://local.gallery-preview/open?page=…&root=…&url=…"`. The helper (`extension.js`) opens the `.md` in the left group, starts `bin/preview` if nothing answers on port 4000, and calls `workbench.action.browser.open` with `{url, openToSide: true, reuseUrlFilter: url}`. Editor settings for that window are in `_models/.vscode/settings.json`.
+
+Common problems:
+
+- *Port is in use* when starting the preview: an old server is still running; `bin/preview --stop`, or just `bin/preview`, which stops it first.
+- *VS Code asks whether to open a link for an extension that isn't installed*: the helper was installed while VS Code was busy. Run `write-blog <slug>` again, or reload the VS Code window.
+- *The browser opens but stays blank*: the first build after starting the server takes a few seconds longer than the page needs to answer; reload the browser tab.

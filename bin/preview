@@ -1,8 +1,25 @@
 #!/usr/bin/env bash
 # Live preview of the site for writing gallery pages.
 #   bin/preview            serve http://localhost:4000, rebuild and reload on every save
+#   bin/preview --stop     stop a running preview
+# A preview that is already running (in another terminal, or left over) is stopped first, so this always
+# starts a fresh one: a running server never picks up changes to _plugins/ or _config.yml.
 # Drafts (published: false) are shown. Notebook pages are skipped to keep rebuilds fast (see _config_dev.yml).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
+
+# stop any jekyll serve holding the preview ports (4000, 35729 for livereload)
+for pid in $(lsof -nP -t -iTCP:4000 -iTCP:35729 -sTCP:LISTEN 2>/dev/null | sort -u); do
+  if ps -o command= -p "$pid" | grep -q 'jekyll serve'; then
+    echo "stopping the preview that was running (pid $pid)"
+    kill "$pid"
+    for _ in $(seq 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  fi
+done
+[ "${1:-}" = "--stop" ] && exit 0
+
+# Homebrew Ruby: /opt/homebrew on Apple silicon, /usr/local on Intel Macs
+for d in /opt/homebrew/opt/ruby/bin /usr/local/opt/ruby/bin; do
+  if [ -d "$d" ]; then export PATH="$d:$PATH"; break; fi
+done
 exec bundle exec jekyll serve --livereload --unpublished --config _config.yml,_config_dev.yml "$@"
