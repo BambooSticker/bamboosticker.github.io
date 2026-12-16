@@ -1,0 +1,320 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>A Particle in a |x|ⁿ Well, and the Pressure on Its Walls · Zhe Li</title> <meta name="description" content="One classical particle in the potential a|x|^n: scaling gives its energy and heat capacity, and the virial pressure shows that the force on the walls is k_BT times the density there. With a simulation of the particle hitting the walls."> <link rel="canonical" href="https://bamboosticker.github.io/gallery/virial-pressure-well/"> <link rel="icon" href="/assets/img/favicon-squirtle.png"> <script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"> <script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],tags:'ams'},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script> <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script> <link rel="stylesheet" href="/assets/css/gallery-page.css?v=e4d9f9e3cf343d1e14faa3c115919abb"> <style>
+/* virial-pressure-well: only what its lab needs; everything else is the shared gallery style.
+   One colour, --hit, marks the wall hits: the red momentum numbers and the wall flash (Zhe asked for red). */
+:root{--hit:light-dark(#d32f2f,#ff6b6b)}
+.vp .vp-ctl{grid-template-columns:auto minmax(200px,1fr);gap:6px 36px;align-items:end}
+.vp .vp-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 18px;margin:0 0 14px}
+.vp .vp-k{display:block;font-size:14.5px;font-weight:500;margin-bottom:4px}
+.vp .vp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+.vp #lab-play{min-width:84px}
+.vp .stats{grid-template-columns:repeat(3,1fr)}
+.vp .card{padding:6px 6px 2px}
+.vp-cv{display:block;width:100%;height:320px;touch-action:pan-y}
+.vp .vp-erg{border-top:1px solid var(--rule);margin-top:2px;padding-top:4px}
+.vp .vp-erg .fig{height:190px}
+@media(max-width:700px){.vp .vp-ctl{grid-template-columns:minmax(0,1fr)}.vp .stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.vp-cv{height:300px}.vp .vp-row button{padding:0 11px}}
+</style> <script src="/assets/js/gallery-page.js?v=6aed733abb32f1cddfb312e186f64231"></script> <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "6983a9b9257b474085be86db94186695"}'></script> </head> <body> <header class="band" style="padding-bottom:0"> <div class="read"> <p class="back"><a href="/gallery/">← Model gallery</a></p> <h1>A particle in a |x|ⁿ well, and the pressure on its walls</h1> <p class="dek">One particle, one dimension, one family of potentials. Scaling gives its thermodynamics without doing an integral, and the virial shows where pressure comes from.</p> <nav class="toc" aria-label="Outline"><p class="toc-h">Outline</p> <ol id="toc"></ol></nav> </div> </header> <main class="band" style="padding-top:8px"> <div class="read"> <h2 id="the-model">The model</h2> <p>A classical particle of mass \(m\) moves in one dimension in the potential</p> \[U(x)=a|x|^n,\qquad a&gt;0,\; n&gt;0.\] <p>The case \(n=2\) is the harmonic oscillator. As \(n\) grows, the sides steepen into a hard box. Later the particle is also put in a container with walls at \(x=\pm L/2\).</p> <figure id="fig-potential"> <style>
+/* Figure 1 only: Zhe asked for coloured curves here (2026-12-13), since four black line styles looked messy.
+   Blue, orange and green for n = 1, 2, 8; the hard box in black; the container walls in grey. */
+#fig-potential{--pot1:light-dark(#1c64b4,#74b0f0);--pot2:light-dark(#d9480f,#ff8f5a);--pot8:light-dark(#2b8a3e,#69db7c)}
+#fig-potential .fig svg .c1{stroke:var(--pot1);stroke-width:2.2;fill:none}
+#fig-potential .fig svg .c2{stroke:var(--pot2);stroke-width:2.2;fill:none}
+#fig-potential .fig svg .c8{stroke:var(--pot8);stroke-width:2.2;fill:none}
+#fig-potential .fig svg .hard{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:miter;fill:none}
+#fig-potential .fig svg .wall{stroke:var(--mute);stroke-width:1.6}
+#fig-potential .fig svg .hatch{stroke:var(--mute);stroke-width:1;opacity:.6}
+#fig-potential .sw.c1{border-top:3px solid var(--pot1)}
+#fig-potential .sw.c2{border-top:3px solid var(--pot2)}
+#fig-potential .sw.c8{border-top:3px solid var(--pot8)}
+#fig-potential .sw.h{border-top:3px solid var(--ink)}
+#fig-potential .sw.w{width:14px;height:12px;border:0;border-left:2px solid var(--mute);background:repeating-linear-gradient(135deg,var(--rule) 0 1.2px,transparent 1.2px 4px)}
+</style> <div class="legend" aria-hidden="true"> <span><i class="sw c1"></i>\(n=1\)</span><span><i class="sw c2"></i>\(n=2\)</span><span><i class="sw c8"></i>\(n=8\)</span><span><i class="sw h"></i>\(n\to\infty\) (hard box)</span><span><i class="sw w"></i>Container wall</span> </div> <div class="card"> <h4>The potential \(U(x)=a|x|^n\)</h4> <div class="fig"><svg id="potential-g" role="img" aria-label="The potential a times the absolute value of x to the power n, for x from minus 2 to 2. The n equals 1 curve is a V, n equals 2 is a parabola, and n equals 8 is flat near zero and rises steeply near x equals plus or minus 1. The n to infinity limit is a hard box with vertical walls at x equals plus or minus 1 and a flat bottom. Hatched container walls stand at minus L over 2 and L over 2, x equals plus or minus 1.6."></svg></div> </div> <script>
+{
+const {frame, curve, redraw} = GP;
+/* U(x) = |x|^n (a = 1) for n = 1, 2, 8 and the n -> infinity box, with container walls at +-L/2 = +-1.6 */
+const hw = 1.6;
+function draw() {
+ frame('potential-g', {x:[-2,2], y:[0,3], xt:[-2,-1,0,1,2], yt:[0,1,2,3], xl:'x'}, (X, Y, b) => {
+  /* hard box: walls at |x| = 1, flat bottom at U = 0 (drawn first, under the curves) */
+  const box = `<path class="hard" d="M${X(-1)} ${Y(3)-4}V${Y(0)}H${X(1)}V${Y(3)-4}"/>`;
+  /* container walls: a solid line with short hatch strokes on the outer side */
+  const wall = (s) => {
+   const x = X(s*hw), y0 = b.T, y1 = b.T + b.h;
+   let d = `<line class="wall" x1="${x}" x2="${x}" y1="${y0}" y2="${y1}"/>`;
+   for (let y = y0 + 6; y <= y1; y += 9) d += `<line class="hatch" x1="${x}" x2="${x + s*7}" y1="${y}" y2="${y - 7}"/>`;
+   return d;
+  };
+  return {
+   lines: box + wall(-1) + wall(1) +
+    curve((x) => Math.abs(x), [-2,2], X, Y, 'c1', 4) +
+    curve((x) => x*x, [-2,2], X, Y, 'c2', 240) +
+    curve((x) => Math.abs(x)**8, [-2,2], X, Y, 'c8', 400),
+   top: `<text class="lbl" x="${b.L}" y="${b.T-7}">U(x)</text>` +
+    `<text x="${X(-hw)+12}" y="${b.T+13}">−L/2</text>` +
+    `<text x="${X(hw)-12}" y="${b.T+13}" text-anchor="end">L/2</text>`
+  };
+ });
+}
+redraw(draw, ['potential-g']);
+}
+</script> <figcaption>Figure 1. The potential \(a|x|^n\) for three exponents and its hard-box limit, inside a container of length \(L\) (\(a=1\)).</figcaption></figure> <div class="tbl"><table class="sym"> <thead> <tr> <th>Symbol</th> <th>Meaning</th> </tr> </thead> <tbody> <tr> <td>\(m,\ x,\ p\)</td> <td>Mass, position and momentum of the particle</td> </tr> <tr> <td>\(a,\ n\)</td> <td>Strength and exponent of the potential</td> </tr> <tr> <td>\(L\)</td> <td>Length of the container, walls at \(x=\pm L/2\)</td> </tr> <tr> <td>\(\beta=1/k_BT\)</td> <td>Inverse temperature</td> </tr> <tr> <td>\(F=-dU/dx\)</td> <td>Force from the potential (not from the walls)</td> </tr> <tr> <td>\(\rho(x),\ \rho_w\)</td> <td>Probability density of the position, and its value at a wall</td> </tr> </tbody> </table></div> <p class="next">What do the energy and heat capacity depend on? Only on how the potential scales.</p> <h2 id="partition-function-and-scaling">Partition function and scaling</h2> <p>The Hamiltonian \(\mathcal H=p^2/2m+a|x|^n\) separates, so \(q\) factors into a momentum part and a position part:</p> <aside class="side"><b class="k">Math trick · substitution</b><p>Let \(u=(\beta a)^{1/n}x\). Then \(dx=(\beta a)^{-1/n}du\), and</p> <p>\(Z_{\text{conf}}=(\beta a)^{-1/n}\displaystyle\int_{-\infty}^{\infty}e^{-|u|^n}du.\)</p> <p>The last integral is a pure number (\(\sqrt\pi\) for \(n=2\)), so its value is never needed.</p></aside> \[q=\frac1h\int_{-\infty}^{\infty}e^{-\beta p^2/2m}\,dp\int_{-\infty}^{\infty}e^{-\beta a|x|^n}\,dx=\frac1h\sqrt{\frac{2\pi m}{\beta}}\;Z_{\text{conf}},\qquad Z_{\text{conf}}\propto\beta^{-1/n}.\] <p>Each factor of \(\beta\) gives its own energy through \(-\partial\ln q/\partial\beta\):</p> <aside class="side"><b class="k">Math trick · energies from ln q</b><p>\(\ln q=-\left(\tfrac12+\tfrac1n\right)\ln\beta+\text{const}\). The \(\tfrac12\) comes from the momentum factor and the \(\tfrac1n\) from \(Z_{\text{conf}}\).</p></aside> <div class="box">\[q\propto\beta^{-1/2-1/n}\quad\Longrightarrow\quad \langle K\rangle=\tfrac12k_BT,\qquad \langle U\rangle=\frac{k_BT}{n},\qquad C_V=k_B\left(\frac12+\frac1n\right).\]</div> <div class="tbl"><table> <thead> <tr> <th>\(n\)</th> <th>\(\langle U\rangle\)</th> <th>\(C_V\)</th> <th>Picture</th> </tr> </thead> <tbody> <tr> <td>1</td> <td>\(k_BT\)</td> <td>\(\tfrac32k_B\)</td> <td>V-shaped well: softer, so the particle climbs further</td> </tr> <tr> <td>2</td> <td>\(\tfrac12k_BT\)</td> <td>\(k_B\)</td> <td>Harmonic oscillator: equipartition</td> </tr> <tr> <td>\(\infty\)</td> <td>\(0\)</td> <td>\(\tfrac12k_B\)</td> <td>Hard box: kinetic energy only, as in an ideal gas</td> </tr> </tbody> </table></div> <p class="next">Now put the particle in a container, \(-L/2&lt;x&lt;L/2\). What pressure does it exert?</p> <h2 id="the-virial-pressure-two-ways">The virial pressure, two ways</h2> <p>For one particle in one dimension, the virial expression is</p> \[PL=k_BT+\langle xF\rangle,\] <p>where \(F=-dU/dx\) is the force from the potential, not from the walls.</p> <h3 id="from-the-scaling-result">From the scaling result</h3> <aside class="side"><b class="k">Why \(xF=-nU\)</b><p>\(F=-na|x|^{n-1}\operatorname{sgn}x\), and \(x\operatorname{sgn}x=|x|\).</p></aside> \[xF=-na|x|^n=-nU\quad\Longrightarrow\quad\langle xF\rangle=-n\langle U\rangle=-k_BT\quad\Longrightarrow\quad P=0.\] <p>The \(n\) cancels: the shape of the well does not matter. This uses \(\langle U\rangle\) from the well with no walls, so it holds when the walls are far enough that the particle never reaches them.</p> <h3 id="by-integrating-by-parts">By integrating by parts</h3> <aside class="side"><b class="k">Math trick · integration by parts</b><p>With \(\rho=e^{-\beta U}/Z_{\text{conf}}\), \(Z_{\text{conf}}\) now taken over the container, \(U'\rho=-k_BT\,d\rho/dx\). Then</p> <p>\(\int x\rho'\,dx=[x\rho]-\int\rho\,dx\).</p> <p>The boundary term is \(\tfrac L2\rho_w-\left(-\tfrac L2\right)\rho_w=L\rho_w\), and \(\int\rho\,dx=1\).</p> <p>Since \(\langle xF\rangle=-\langle xU'\rangle\), \(PL=k_BT-\langle xU'\rangle=k_BT\,L\rho_w\).</p></aside> \[\langle xU'\rangle=-k_BT\int_{-L/2}^{L/2}x\,\frac{d\rho}{dx}\,dx=k_BT-k_BT\,L\rho_w,\] <p>where \(\rho_w=\rho(\pm L/2)\) is the density at the walls. So</p> <div class="box">\[P=k_BT\,\rho_w.\] <p><strong>The boundary term is the pressure</strong>: the force on a wall is \(k_BT\) times the density of the particle in contact with it.</p> </div> <p>The kinetic term \(k_BT\) pushes outward and the virial term pulls inward. The walls supply whatever is left over. When the potential confines the particle by itself, \(\rho_w=0\) and \(P=0\), as in the first route.</p> <p class="next">What happens when the well itself becomes the container?</p> <h2 id="the-hard-box-and-periodic-boundaries">The hard box and periodic boundaries</h2> <p>As \(n\to\infty\), the well becomes a box with hard walls at \(|x|=1\). Take them as the container (\(L=2\)). Inside, \(F=0\) and \(\rho=1/L\) is uniform, so</p> \[P=\frac{k_BT}{L},\] <p>which is the ideal-gas law. All of the pressure now comes from the boundary term. At finite \(n\), the same force appeared as the virial term, concentrated near \(|x|=1\). It is the same force, booked in two different ways.</p> <p>With periodic boundaries there are no walls, so a simulation cannot measure pressure as a force on one. The virial expression gives it from the kinetic energy and the interparticle forces. Repulsive forces raise the pressure above the ideal-gas value, and attractive forces lower it.</p> <p class="next">Watch the particle hit the walls.</p> </div> </main> <section class="band lab" aria-label="Simulation"> <div class="read"> <h2 id="simulation-watch-the-walls">Simulation: watch the walls</h2> <aside class="side"><b class="k">How it moves · Langevin heat bath</b><p>\[m\dot v=F(x)-\gamma m v+\sqrt{2\gamma m k_BT}\,\xi(t)\]</p> <p>Here \(\xi\) is white noise. The friction drains energy and the random kicks add it back. Their sizes are matched, so the particle samples the canonical distribution, \(\rho\propto e^{-\beta U}\). The page steps this with the BAOAB scheme, \(\Delta t=0.002\), \(\gamma=0.5\).</p></aside> <aside class="side"><b class="k">How P is measured · impulse per time</b><p>A hit reverses \(v\) and gives the wall momentum \(2m|v|\). With \(J\) the total over all hits on both walls,</p> <p>\[\bar P(t)=\frac{J}{2t},\]</p> <p>the time-averaged force per wall: the boundary term, measured directly.</p></aside> <p>The particle exchanges energy with a heat bath at temperature \(T\), in units \(m=k_BT=a=1\). Pick an exponent and move the walls; the presets jump to the three cases above.</p> <div id="fig-lab"> <div class="vp"> <div class="ctl vp-ctl"> <fieldset class="seg" id="lab-n"> <legend>Exponent \(n\)</legend> <label><input type="radio" name="lab-n" value="1"><span>1</span></label><label><input type="radio" name="lab-n" value="2" checked><span>2</span></label><label><input type="radio" name="lab-n" value="8"><span>8</span></label><label><input type="radio" name="lab-n" value="inf" aria-label="infinity, hard box"><span>∞</span></label> </fieldset> <div class="sl"> <label for="lab-h"><span>Wall position \(L/2\)</span><output id="lab-ho">0.60</output></label><input type="range" id="lab-h" min="0.3" max="3" step="0.05" value="0.6"> </div> </div> <div class="vp-bar"> <div> <span class="vp-k" id="lab-prek">Presets</span><div class="vp-row" id="lab-pre" role="group" aria-labelledby="lab-prek"> <button type="button" data-p="far">Walls far</button><button type="button" data-p="cut">Walls cut into the well</button><button type="button" data-p="box">Hard box</button> </div> </div> <div class="vp-row vp-run"> <fieldset class="seg" id="lab-speed"> <legend>Speed</legend> <label><input type="radio" name="lab-speed" value="1" checked><span>1×</span></label><label><input type="radio" name="lab-speed" value="20"><span>20×</span></label> </fieldset> <button type="button" id="lab-play">Pause</button><button type="button" id="lab-reset">Reset</button> </div> </div> <div class="stats"> <div> <b>Wall hits</b><span id="lab-hits">0</span> </div> <div> <b>Measured P</b><span id="lab-p">–</span> </div> <div> <b>Theory \(k_BT\rho_w\)</b><span id="lab-pt"></span> </div> </div> <div class="legend" aria-hidden="true"> <span><i class="sw"></i>\(U(x)\)</span><span><i class="sw b"></i>Visited positions</span><span><i class="sw d"></i>Theory \(\rho(x)\)</span><span><i class="sw r"></i>\(\rho_w\) at the wall</span> </div> <div class="card"> <canvas id="lab-c" class="vp-cv" role="img" aria-label="A particle moving in the potential between two walls, with a histogram of its positions"></canvas><div class="vp-erg"><div class="fig"><svg id="lab-e" role="img" aria-label="Running time average of the wall pressure against simulation time, approaching the dashed ensemble average k_B T rho_w"></svg></div></div> </div> </div> </div> <p class="note">Each red number is the momentum \(2m|v|\) a wall receives. Their sum per unit time, per wall, is the measured \(P\). At 20×, only some hits are shown. In the bottom panel, the running time average (solid) settles onto the ensemble average (dashed): following one particle for long enough gives the same answer as averaging over the canonical ensemble.</p> </div> </section> <section class="band"> <div class="read"> <h2 id="takeaways">Takeaways</h2> <ul> <li>Scaling alone gives \(\langle U\rangle=k_BT/n\) and \(C_V=k_B(\tfrac12+\tfrac1n)\), without evaluating an integral.</li> <li>The virial and the walls share the pressure: \(PL=k_BT+\langle xF\rangle\), and what the potential does not hold back, the walls must, \(P=k_BT\rho_w\).</li> <li>Pressure is the force a system exerts on whatever is not included in \(F\). A particle confined entirely by its potential exerts no pressure; the same particle in a box exerts the ideal-gas pressure.</li> </ul> </div> </section> <footer class="band"><div class="read">By <a href="/">Zhe Li</a>. Worked out from an exam review problem for a graduate thermodynamics course.</div></footer> <script>GPpage.outline();GPpage.reducedMotion();GPpage.keepScroll();</script> <script>
+/* virial-pressure-well lab: one particle in U(x) = a|x|^n between hard walls, Langevin dynamics, wall pressure measured as impulse per time */
+{
+const {$, ticks, curve, frame} = GP;
+/* ---- core: one particle in U(x) = a|x|^n between hard walls at x = ±h (units k_BT = m = a = 1) ---- */
+/* potential; n = Infinity is the hard box |x| < 1 */
+function U(n,x){const a=Math.abs(x);if(n===Infinity)return a<=1?0:Infinity;return Math.pow(a,n)}
+/* force -dU/dx (zero inside the hard box) */
+function F(n,x){if(n===Infinity||x===0)return 0;const a=Math.abs(x);return -Math.sign(x)*n*Math.pow(a,n-1)}
+/* effective wall half-width: for the box the box walls are the container */
+function wallOf(n,h){return n===Infinity?Math.min(h,1):h}
+/* Simpson on [0,w] of g(x) e^{-(U(x)-U0)}, U0 = min U on [0,w] = U(0) = 0, doubled by symmetry */
+function _simp(n,w,g){
+ const N=4000,d=w/N,U0=U(n,0);let s=0;
+ for(let i=0;i<=N;i++){const x=i*d,u=U(n,x),f=g(u)*Math.exp(-(u-U0));s+=(i===0||i===N?1:i%2?4:2)*f}
+ return {v:2*s*d/3,U0};
+}
+const _zcache=new Map();
+function Zconf(n,h){
+ const w=wallOf(n,h);if(n===Infinity)return 2*w;
+ const k=n+'|'+h;let z=_zcache.get(k);
+ if(z===undefined){const r=_simp(n,w,()=>1);z=r.v*Math.exp(-r.U0);if(_zcache.size>200)_zcache.clear();_zcache.set(k,z)}
+ return z;
+}
+function rhoX(n,h,x){const w=wallOf(n,h);if(Math.abs(x)>w)return 0;if(n===Infinity)return 1/(2*w);return Math.exp(-U(n,x))/Zconf(n,h)}
+/* wall pressure k_BT rho(w) */
+function Ptheory(n,h){const w=wallOf(n,h);if(n===Infinity)return 1/(2*w);return Math.exp(-U(n,w))/Zconf(n,h)}
+function meanU(n,h){if(n===Infinity)return 0;const w=wallOf(n,h),r=_simp(n,w,u=>u);return r.v*Math.exp(-r.U0)/Zconf(n,h)}
+/* standard normal, Box-Muller with the spare value kept */
+let _gSpare=null;
+function gauss(){
+ if(_gSpare!==null){const g=_gSpare;_gSpare=null;return g}
+ let u=0;while(u===0)u=Math.random();
+ const r=Math.sqrt(-2*Math.log(u)),t=2*Math.PI*Math.random();_gSpare=r*Math.sin(t);return r*Math.cos(t);
+}
+function newState(){return {x:0,v:gauss(),t:0,J:0,hits:0}}
+/* A sub-step with elastic reflection at x = ±w; each bounce delivers 2|v| to that wall */
+function _drift(s,w,d,onHit){
+ s.x+=d*s.v;
+ while(s.x>w||s.x<-w){
+  const side=s.x>w?1:-1;s.x=2*side*w-s.x;s.v=-s.v;
+  const imp=2*Math.abs(s.v);s.J+=imp;s.hits++;if(onHit)onHit(side,imp);
+ }
+}
+function _baoab(s,n,w,dt,gamma,onHit){
+ s.v+=0.5*dt*F(n,s.x);
+ _drift(s,w,0.5*dt,onHit);
+ const c=Math.exp(-gamma*dt);s.v=c*s.v+Math.sqrt(1-c*c)*gauss();
+ _drift(s,w,0.5*dt,onHit);
+ s.v+=0.5*dt*F(n,s.x);
+}
+/* one BAOAB Langevin step; substeps when the local stiffness makes omega*dt large (steep n far out) */
+function step(s,n,h,dt,gamma,onHit){
+ const w=wallOf(n,h);let m=1;
+ if(n!==Infinity&&n>1){const a=Math.abs(s.x),om=Math.sqrt(n*(n-1)*Math.pow(a,n-2)),f=Math.abs(F(n,s.x));m=Math.max(1,Math.ceil(om*dt/0.4),Math.ceil(f*dt/2))}
+ if(m>64)m=64;
+ const d=dt/m;for(let i=0;i<m;i++)_baoab(s,n,w,d,gamma,onHit);
+ s.t+=dt;
+}
+/* ---- wall-pressure simulation panel (uses core: U, F, wallOf, rhoX, Ptheory, newState, step) ---- */
+{
+const cv=$('lab-c'),cx=cv.getContext('2d'),box=cv.closest('.vp');
+const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+const DT=0.002,GAMMA=0.5,SIM_PER_SEC=6,MAX_STEPS=4000,XR=3.2,UTOP=4,TRAIL=22;
+const POP_MS=900,POP_IN=120,FLASH_MS=220,POP_GAP_FAST=1000/6;
+const PRE={far:[2,2.5],cut:[2,0.6],box:[Infinity,1]};
+let n=2,h=0.6,s,hist,nb=1,hbw=1,hN=0,acc=0,playing=!RM.matches,speed=1,visible=true,raf=0,last=0,lastStat=0;
+let ser=[],dS=0.25,nextS=0.25;
+let pops=[],hitsNow=[],pend=null,lastPop=-1e9,flash=[-1e9,-1e9],trail=[];
+let W=0,H=0,dpr=1,col={};
+
+/* colours: resolve the page's CSS variables (light-dark()) through a probe element; --hit is the page's one accent */
+const probe=document.createElement('i');probe.style.display='none';box.appendChild(probe);
+function refreshColors(){
+ for(const k of['ink','mute','rule','bg','panel','hit']){probe.style.color=`var(--${k})`;col[k]=getComputedStyle(probe).color}
+}
+
+/* ---- state ---- */
+function reset(){
+ s=newState();const w=wallOf(n,h);
+ nb=Math.max(12,Math.min(120,Math.round(2*w/0.05)));hbw=2*w/nb;hist=new Float64Array(nb);hN=0;acc=0;
+ pops=[];hitsNow=[];pend=null;trail=[];flash=[-1e9,-1e9];
+ ser=[];dS=0.25;nextS=0.25;
+ stats();draw(performance.now());
+}
+const onHit=(side,imp)=>{hitsNow.push({side,imp})};
+function stats(){
+ const w=wallOf(n,h);
+ $('lab-hits').textContent=s.hits.toLocaleString('en-US');
+ $('lab-p').textContent=s.t>0?(s.J/(2*s.t)).toFixed(3):'–';
+ $('lab-pt').textContent=Ptheory(n,h).toFixed(3);
+ drawErg();
+}
+/* time average of the wall pressure against time, with the ensemble average dashed */
+function drawErg(){
+ const Pt=Ptheory(n,h),T=Math.max(20,s.t),top=Pt>0.05?2*Pt:0.2,g0={PL:W&&W<480?30:36};
+ frame('lab-e',{x:[0,T],y:[0,top],xt:ticks(0,T,5),yt:ticks(0,top,4),xl:'time t',L:g0.PL},(X,Y,b)=>{
+  let d='';for(const [t,p] of ser)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(Math.min(p,top*1.05)).toFixed(1);
+  return{lines:curve(()=>Pt,[0,T],X,Y,'dash',2)+(d?`<path class="val" d="${d}"/>`:''),
+   top:`<text class="lbl" x="${b.L}" y="${b.T-7}">time-averaged P</text><rect x="${X(T)-148}" y="${b.T+2}" width="146" height="42" rx="4" style="fill:var(--bg);opacity:.9"/><line class="val" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+15}" y2="${b.T+15}"/><text x="${X(T)-106}" y="${b.T+19}">time average</text><line class="dash" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+33}" y2="${b.T+33}"/><text x="${X(T)-106}" y="${b.T+37}">⟨P⟩ = k<tspan dy="3" style="font-size:10px">B</tspan><tspan dy="-3">T ρ</tspan><tspan dy="3" style="font-size:10px">w</tspan></text>`}});
+}
+function ui(){
+ const w=wallOf(n,h),key=n===Infinity?'inf':String(n);
+ for(const r of document.querySelectorAll('input[name="lab-n"]'))r.checked=r.value===key;
+ $('lab-ho').textContent=w<h?`${w.toFixed(2)} (box walls)`:h.toFixed(2);
+ cv.setAttribute('aria-label',`One particle in the potential U = |x|${n===Infinity?' hard box of half-width 1':'^'+n}, between walls at x = ±${w.toFixed(2)}, with a histogram of visited positions against the theoretical density`);
+}
+function setConf(nn,hh){n=nn;h=hh;$('lab-h').value=hh;ui();reset();kick()}
+
+/* ---- geometry ---- */
+function geo(){
+ const narrow=W<480,PL=narrow?30:36,PR=10,PT=30,MB=H-(narrow?124:132),HT=MB+30,HB=H-26;
+ const kx=(W-PL-PR)/(2*XR),ky=(MB-PT)/UTOP;
+ return{narrow,PL,PR,PT,MB,HT,HB,kx,ky,X:x=>PL+(x+XR)*kx,Y:u=>MB-u*ky,fs:narrow?11:12.5};
+}
+function uOf(x){return n===Infinity?0:U(n,x)}
+/* bead centre resting on the curve, offset along the upward normal, kept off the wall bars */
+function bead(g,x,r,w){
+ const u=uOf(x);let px=g.X(x),py;
+ if(u>=UTOP)py=g.PT-r;
+ else{const m=n===Infinity?0:F(n,x)*g.ky/g.kx,l=Math.hypot(1,m);px+=r*m/l;py=g.Y(u)-r/l}
+ const lo=g.X(-w)+3+r,hi=g.X(w)-3-r;return[Math.min(hi,Math.max(lo,px)),py];
+}
+
+/* ---- drawing ---- */
+function draw(now){
+ if(!W)return;
+ const g=geo(),w=wallOf(n,h),c=cx,fnt=(sz,wt)=>`${wt||''} ${sz}px 'IBM Plex Sans',system-ui,sans-serif`;
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ c.lineCap='butt';c.lineJoin='round';c.setLineDash([]);
+ /* axes and grid */
+ c.font=fnt(g.fs);c.fillStyle=col.mute;c.textAlign='right';c.textBaseline='middle';
+ for(let u=0;u<=UTOP;u++){
+  c.strokeStyle=u===0?col.mute:col.rule;c.lineWidth=1;c.beginPath();c.moveTo(g.PL,g.Y(u)+.5);c.lineTo(W-g.PR,g.Y(u)+.5);c.stroke();
+  c.fillText(u,g.PL-6,g.Y(u));
+ }
+ c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col.ink;c.font=fnt(g.fs,500);
+ c.fillText('U / k',g.PL-2,g.PT-14);let tw=c.measureText('U / k').width;c.font=fnt(g.fs*0.8,500);c.fillText('B',g.PL-2+tw,g.PT-11);
+ tw+=c.measureText('B').width;c.font=fnt(g.fs,500);c.fillText('T',g.PL-2+tw,g.PT-14);
+ /* clip to plot */
+ c.save();c.beginPath();c.rect(g.PL,g.PT-14,W-g.PL-g.PR,g.MB-g.PT+16);c.clip();
+ /* potential: faint outside the walls, black inside */
+ const path=(a,b)=>{c.beginPath();const N=Math.max(2,Math.round((g.X(b)-g.X(a))/2));for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,u=Math.min(uOf(x),UTOP+0.6);i?c.lineTo(g.X(x),g.Y(u)):c.moveTo(g.X(x),g.Y(u))}c.stroke()};
+ c.lineWidth=1.6;c.strokeStyle=col.rule;
+ if(n===Infinity){
+  c.beginPath();c.moveTo(g.X(-1),g.Y(UTOP+0.6));c.lineTo(g.X(-1),g.Y(0));c.lineTo(g.X(1),g.Y(0));c.lineTo(g.X(1),g.Y(UTOP+0.6));c.stroke();
+ }else{path(-XR,-w);path(w,XR)}
+ c.lineWidth=2.2;c.strokeStyle=col.ink;path(-w,w);
+ /* hatching outside each wall */
+ const bw=5,hw=16;
+ for(const side of[-1,1]){
+  const k=side>0?1:0,f=(now-flash[k])/FLASH_MS,sh=f<1&&!RM.matches?side*2.5*(1-f)*Math.sin(f*Math.PI*3):0;
+  const xw=g.X(side*w)+side*bw/2+sh,x0=side>0?xw:xw-hw;
+  c.save();c.beginPath();c.rect(x0,g.PT-12,hw,g.MB-g.PT+14);c.clip();
+  c.strokeStyle=col.mute;c.lineWidth=1;c.beginPath();
+  for(let y=g.PT-12-hw;y<g.MB+hw;y+=7){c.moveTo(x0,y+hw);c.lineTo(x0+hw,y)}c.stroke();c.restore();
+  const bx=g.X(side*w)-bw/2+sh;
+  c.fillStyle=col.ink;c.fillRect(bx,g.PT-12,bw,g.MB-g.PT+14);
+  if(f<1){c.globalAlpha=1-f;c.fillStyle=col.hit;c.fillRect(bx-1.5,g.PT-12,bw+3,g.MB-g.PT+14);c.globalAlpha=1}
+ }
+ c.restore();
+ /* trail and bead */
+ const r=g.narrow?6:7;
+ for(let i=0;i<trail.length;i++){const[px,py]=bead(g,trail[i],r,w);c.globalAlpha=0.22*(i+1)/trail.length;c.fillStyle=col.mute;c.beginPath();c.arc(px,py,r*0.55,0,7);c.fill()}
+ c.globalAlpha=1;
+ {const[px,py]=bead(g,s.x,r,w);c.fillStyle=col.ink;c.strokeStyle=col.bg;c.lineWidth=1.5;c.beginPath();c.arc(px,py,r,0,7);c.fill();c.stroke()}
+
+ /* histogram strip */
+ const rpk=Math.max(rhoX(n,h,0),Ptheory(n,h)),ymax=1.25*rpk,Yh=v=>g.HB-Math.min(v,ymax*1.04)/ymax*(g.HB-g.HT);
+ c.strokeStyle=col.rule;c.lineWidth=1;
+ for(const side of[-1,1]){c.beginPath();c.moveTo(g.X(side*w)+.5,g.HT-6);c.lineTo(g.X(side*w)+.5,g.HB);c.stroke()}
+ if(hN>0){
+  c.fillStyle=col.rule;c.strokeStyle=col.mute;c.lineWidth=0.6;
+  for(let i=0;i<nb;i++){if(!hist[i])continue;const d=hist[i]/(hN*hbw),xa=g.X(-w+i*hbw),xb=g.X(-w+(i+1)*hbw),y=Yh(d);c.fillRect(xa,y,xb-xa,g.HB-y);c.strokeRect(xa,y,xb-xa,g.HB-y)}
+ }
+ c.strokeStyle=col.mute;c.lineWidth=1;c.beginPath();c.moveTo(g.PL,g.HB+.5);c.lineTo(W-g.PR,g.HB+.5);c.stroke();
+ c.strokeStyle=col.ink;c.lineWidth=2.2;c.setLineDash([7,5]);c.beginPath();
+ {const N=Math.max(2,Math.round((g.X(w)-g.X(-w))/2));for(let i=0;i<=N;i++){const x=-w+2*w*i/N,y=Yh(rhoX(n,h,x));i?c.lineTo(g.X(x),y):c.moveTo(g.X(x),y)}}
+ c.stroke();c.setLineDash([]);
+ const rw=Ptheory(n,h);
+ for(const side of[-1,1]){c.beginPath();c.arc(g.X(side*w),Yh(rw),4.5,0,7);c.fillStyle=col.bg;c.fill();c.strokeStyle=col.ink;c.lineWidth=1.8;c.stroke()}
+ c.font=fnt(g.fs,500);c.fillStyle=col.ink;c.textAlign='left';c.fillText('ρ(x)',g.PL-2,g.HT-8);
+ /* x axis */
+ c.font=fnt(g.fs);c.fillStyle=col.mute;c.textAlign='center';c.strokeStyle=col.mute;c.lineWidth=1;
+ for(let x=-3;x<=3;x++){const px=Math.round(g.X(x))+.5;c.beginPath();c.moveTo(px,g.HB);c.lineTo(px,g.HB+4);c.stroke();c.fillText(x===0?'0':(x<0?'−':'')+Math.abs(x),px,g.HB+17)}
+ c.textAlign='right';c.fillStyle=col.ink;c.font=fnt(g.fs,500);c.fillText('x',W-g.PR,g.narrow?g.HB-6:g.HB+17);
+
+ /* red damage numbers */
+ const sc0=g.narrow?0.85:1,uw=Math.min(uOf(w),UTOP);
+ c.textBaseline='alphabetic';c.lineJoin='round';
+ pops=pops.filter(p=>now-p.t0<POP_MS);
+ for(const p of pops){
+  const age=now-p.t0,a=age/POP_MS,e=1-(1-a)*(1-a);
+  const sc=RM.matches?1:age<POP_IN?1.4-0.4*(age/POP_IN):1;
+  const fsz=(14+12*Math.min(1,Math.max(0,(p.imp-1)/4)))*sc0;
+  /* numbers fly off the outer face of the wall; inside only when the wall is too close to the plot edge */
+  const xo=g.X(p.side*w)+p.side*(bw/2+hw+4),room=p.side>0?W-g.PR-xo:xo-g.PL,out=room>=46*sc0,dir=out?p.side:-p.side;
+  const y0=Math.max(g.PT+46,g.Y(uw)-14)-p.dy,x=(out?xo:g.X(p.side*w)-p.side*(bw/2+6))+dir*10*e,y=y0-40*e;
+  c.save();c.translate(x,y);c.scale(sc,sc);c.globalAlpha=a<0.55?1:Math.max(0,1-(a-0.55)/0.45);
+  c.font=fnt(fsz.toFixed(1),700);c.textAlign=dir>0?'left':'right';
+  c.lineWidth=3.5;c.strokeStyle=col.bg;c.strokeText(p.txt,0,0);c.fillStyle=col.hit;c.fillText(p.txt,0,0);c.restore();
+ }
+ c.globalAlpha=1;
+}
+
+/* ---- loop ---- */
+function spawn(hit,now){
+ const k=hit.side>0?1:0,dy=20*(pops.filter(p=>p.side===hit.side&&now-p.t0<450).length%3);
+ pops.push({side:hit.side,imp:hit.imp,txt:hit.imp.toFixed(1),t0:now,dy});flash[k]=now;lastPop=now;
+}
+function loop(now){
+ raf=0;const rdt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
+ if(playing&&visible){
+  acc+=rdt*SIM_PER_SEC*speed;let k=Math.floor(acc/DT);if(k>MAX_STEPS){k=MAX_STEPS;acc=0}else acc-=k*DT;
+  const w=wallOf(n,h);
+  for(let i=0;i<k;i++){step(s,n,h,DT,GAMMA,onHit);let b=Math.floor((s.x+w)/hbw);if(b<0)b=0;else if(b>=nb)b=nb-1;hist[b]++;hN++;
+   if(s.t>=nextS){ser.push([s.t,s.J/(2*s.t)]);nextS+=dS;if(ser.length>900){ser=ser.filter((_,j)=>j%2===1);dS*=2}}}
+  trail.push(s.x);if(trail.length>TRAIL)trail.shift();
+  const gap=speed>1?POP_GAP_FAST:0;
+  for(const hit of hitsNow){if(now-lastPop>=gap)spawn(hit,now);else pend=hit}
+  hitsNow.length=0;
+  if(pend&&now-lastPop>=gap){spawn(pend,now);pend=null}
+  if(now-lastStat>100){stats();lastStat=now}
+ }
+ draw(now);
+ const busy=pops.length||now-Math.max(flash[0],flash[1])<FLASH_MS;
+ if(visible&&(playing||busy))raf=requestAnimationFrame(loop);
+}
+function kick(){if(!raf&&visible){last=performance.now();raf=requestAnimationFrame(loop)}}
+
+
+/* ---- controls ---- */
+$('lab-n').addEventListener('change',e=>{const v=e.target.value;setConf(v==='inf'?Infinity:+v,h)});
+$('lab-h').addEventListener('input',e=>setConf(n,+e.target.value));
+$('lab-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p];setConf(p[0],p[1])});
+$('lab-speed').addEventListener('change',e=>{speed=+e.target.value});
+const playBtn=$('lab-play');
+function setPlay(p){playing=p;playBtn.textContent=p?'Pause':'Play';if(p){stats();kick()}else stats()}
+playBtn.addEventListener('click',()=>setPlay(!playing));
+$('lab-reset').addEventListener('click',()=>{reset();kick()});
+
+/* ---- size, theme, visibility ---- */
+function resize(){
+ dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw(performance.now());
+}
+new ResizeObserver(resize).observe(cv);
+new ResizeObserver(()=>drawErg()).observe($('lab-e'));
+new MutationObserver(()=>{refreshColors();draw(performance.now())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{refreshColors();draw(performance.now())});
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{for(const e of es){visible=e.isIntersecting;if(visible)kick()}}).observe(cv);
+
+refreshColors();
+setConf(PRE.cut[0],PRE.cut[1]);
+setPlay(playing);
+}
+}
+</script> </body> </html>
