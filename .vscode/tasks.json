@@ -1,0 +1,29 @@
+{
+  // Writing gallery pages: run "Gallery preview" once (Terminal > Run Task), then
+  // "Open Integrated Browser" (Cmd+Shift+P) with http://localhost:4000/gallery/<slug>/ and drag it to the right.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Gallery preview",
+      "type": "shell",
+      "command": "${workspaceFolder}/bin/preview",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "jekyll",
+        "pattern": { "regexp": "^\\s*(?:Error|Liquid Exception):\\s+(.*)$", "message": 1 },
+        "background": { "activesBegin": "Generating\\.\\.\\.|Regenerating:", "activesEnd": "done in|Server running" }
+      },
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
+      "label": "New gallery page",
+      "type": "shell",
+      "command": "${workspaceFolder}/bin/new-page ${input:slug} \"${input:title}\" && (code \"${workspaceFolder}/_models/${input:slug}/${input:slug}.md\" 2>/dev/null || true)",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    { "id": "slug", "type": "promptString", "description": "Slug: lowercase words joined by hyphens (the URL is /gallery/<slug>/)" },
+    { "id": "title", "type": "promptString", "description": "Title, in sentence case" }
+  ]
+}

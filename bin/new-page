@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Start a gallery page you write yourself.
+
+    bin/new-page <slug> "Title"
+
+Creates the folder _models/<slug>/ with the page _models/<slug>/<slug>.md (a draft: published: false),
+which starts with the quick-reference comment from _models/_page-template.md. Figures Claude builds go
+in the same folder. Then run bin/preview
+and open http://localhost:4000/gallery/<slug>/ next to the file.
+"""
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+if len(sys.argv) != 3 or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", sys.argv[1]):
+    sys.exit('usage: bin/new-page <slug> "Title"   (slug: lowercase words joined by hyphens)')
+slug, title = sys.argv[1], sys.argv[2]
+
+folder = root / "_models" / slug
+page = folder / f"{slug}.md"
+if page.exists() or (root / "_models" / f"{slug}.md").exists():
+    sys.exit(f"_models/{slug} already exists")
+
+# next gallery position: one more than the largest importance in use
+used = [int(m) for f in (root / "_models").rglob("[!_]*.md") for m in re.findall(r"^importance:\s*(\d+)", f.read_text(), re.M)]
+importance = max(used, default=0) + 1
+
+template = (root / "_models" / "_page-template.md").read_text()
+front, rest = template.split("\n---\n", 1)
+comment = rest[rest.index("<!--") : rest.index("-->") + 3]
+comment = comment.replace("Delete this comment and the example text below once you start writing.\n", "")
+title_yaml = title.replace("\\", "\\\\").replace('"', '\\"')
+front = re.sub(r'^title: .*$', f'title: "{title_yaml}"', front, flags=re.M)
+front = re.sub(r"^importance: .*$", f"importance: {importance}", front, flags=re.M)
+front = re.sub(r"^permalink: .*$", f"permalink: /gallery/{slug}/", front, flags=re.M)
+
+folder.mkdir(parents=True, exist_ok=True)
+page.write_text(f"{front}\n---\n\n{comment}\n\n## First section\n\n")
+print(f"created _models/{slug}/{slug}.md (draft); its figures go in the same folder")
+print(f"preview: bin/preview, then open http://localhost:4000/gallery/{slug}/")

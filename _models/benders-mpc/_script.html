@@ -1,0 +1,57 @@
+<script>
+{
+const $=id=>document.getElementById(id);
+const Q=1,R=1,A=3,B=2.5,x=0.5,xs=0.2,N=8;
+const S=u=>Q*((A*x+B*u-xs)**2+(x-xs)**2),dS=u=>2*Q*B*(A*x+B*u-xs);
+const uOpt=-Q*B*(A*x-xs)/(R+Q*B*B);
+const st={L:N,u1:-0.45,zoom:false};
+const fm=(v,d)=>(Math.abs(v)<0.5*10**-d?0:v).toFixed(d).replace('-','−');
+const lab=v=>String(+v.toPrecision(3)).replace('-','−');
+/* a cut is the line a+g*u; eta>=0 is the line 0 */
+const approx=cuts=>u=>Math.max(0,...cuts.map(c=>c.a+c.g*u));
+/* master problem: the minimizer of R u^2 + max of lines is a line's own minimizer or a crossing of two lines */
+function master(cuts){
+ const ln=[{a:0,g:0},...cuts],eta=approx(cuts),cand=ln.map(c=>-c.g/(2*R));
+ for(let i=0;i<ln.length;i++)for(let j=0;j<i;j++)if(Math.abs(ln[i].g-ln[j].g)>1e-10)cand.push((ln[j].a-ln[i].a)/(ln[i].g-ln[j].g));
+ let best=0,f=Infinity;for(const u of cand){const v=R*u*u+eta(u);if(v<f){f=v;best=u}}
+ return best;
+}
+function gbd(u1){const cuts=[];for(let l=0;l<N;l++){const u=l===0&&u1!==null?u1:master(cuts),g=dS(u);cuts.push({u,g,a:S(u)-g*u})}return cuts}
+function frame(id,xr,yr,xt,yt,body){
+ const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=34,Rt=16,T=20,Bm=24,w=W-L-Rt,h=H-T-Bm;
+ const X=u=>L+(u-xr[0])/(xr[1]-xr[0])*w,Y=v=>T+(yr[1]-v)/(yr[1]-yr[0])*h;
+ let o=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
+ o+=yt.map(v=>`<line class="${v===0?'zero':'grid'}" x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${lab(v)}</text>`).join('');
+ o+=xt.map(v=>`<text x="${X(v)}" y="${H-6}" text-anchor="middle">${lab(v)}</text>`).join('');
+ o+=`<text class="lbl" x="${W-2}" y="${H-6}" text-anchor="end" font-style="italic">u</text>`;
+ o+=`<line class="opt" x1="${X(uOpt)}" x2="${X(uOpt)}" y1="${T-3}" y2="${T+h}"/><text class="lbl" x="${X(uOpt)}" y="${T-7}" text-anchor="middle">u*</text>`;
+ const b=body(X,Y);
+ s.innerHTML=o+`<g clip-path="url(#${id}c)">${b.lines}</g>`+(b.dots||'');
+}
+function curve(f,xr,X,Y,c){let d='';for(let i=0;i<=240;i++){const u=xr[0]+(xr[1]-xr[0])*i/240;d+=(i?'L':'M')+X(u).toFixed(1)+' '+Y(f(u)).toFixed(1)}return`<path class="${c}" d="${d}"/>`}
+const full={x:[-1,0.25],y:[-1,4],xt:[-1,-0.8,-0.6,-0.4,-0.2,0],yt:[-1,0,1,2,3,4]};
+const near={x:[-0.6,-0.3],y:[0,0.4],xt:[-0.6,-0.5,-0.4],yt:[0,0.1,0.2,0.3,0.4]};
+function render(){
+ const runs=[gbd(null),gbd(st.u1)],v=st.zoom?near:full;
+ $('oL').textContent=st.L;$('oU').textContent=fm(st.u1,2);
+ const J=u=>R*u*u+S(u);
+ frame('gV',full.x,[0,4],full.xt,[0,1,2,3,4],(X,Y)=>({lines:curve(S,full.x,X,Y,'val')+curve(J,full.x,X,Y,'dash'),dots:`<circle class="dot" cx="${X(uOpt)}" cy="${Y(J(uOpt))}" r="4.5"/>`}));
+ runs.forEach((all,k)=>{
+  const cuts=all.slice(0,st.L);
+  frame('gC'+k,v.x,v.y,v.xt,v.yt,(X,Y)=>({
+   lines:cuts.map((c,i)=>`<line class="cut" opacity="${(0.35+0.65*(i+1)/cuts.length).toFixed(2)}" x1="${X(v.x[0])}" y1="${Y(c.a+c.g*v.x[0])}" x2="${X(v.x[1])}" y2="${Y(c.a+c.g*v.x[1])}"/>`).join('')+curve(S,v.x,X,Y,'val'),
+   dots:cuts.filter(c=>c.u>=v.x[0]&&c.u<=v.x[1]&&S(c.u)<=v.y[1]).map(c=>`<circle class="dot" cx="${X(c.u)}" cy="${Y(S(c.u))}" r="3.8"/>`).join('')}));
+  frame('gA'+k,v.x,v.y,v.xt,v.yt,(X,Y)=>({lines:curve(S,v.x,X,Y,'val')+curve(approx(cuts),v.x,X,Y,'dash')}));
+ });
+ $('tb').innerHTML=runs[0].map((c,i)=>`<tr${i<st.L?'':' class="off"'}><td>${i+1}</td>${runs.map(r=>`<td>${fm(r[i].u,4)}</td><td>${Math.abs(r[i].u-uOpt).toFixed(5)}</td>`).join('')}</tr>`).join('');
+}
+$('sL').addEventListener('input',e=>{st.L=+e.target.value;render()});
+$('sU').addEventListener('input',e=>{st.u1=+e.target.value;render()});
+$('kZ').addEventListener('change',e=>{st.zoom=e.target.checked;render()});
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
+for(const id of ['gV','gC0','gC1','gA0','gA1'])ro.observe($(id));
+render();
+}
+</script>

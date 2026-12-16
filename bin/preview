@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Live preview of the site for writing gallery pages.
+#   bin/preview            serve http://localhost:4000, rebuild and reload on every save
+# Drafts (published: false) are shown. Notebook pages are skipped to keep rebuilds fast (see _config_dev.yml).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="/opt/homebrew/opt/ruby/bin:$PATH"
+exec bundle exec jekyll serve --livereload --unpublished --config _config.yml,_config_dev.yml "$@"

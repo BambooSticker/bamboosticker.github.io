@@ -1,0 +1,54 @@
+<div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" role="img" aria-label="A rigid porous solid with 24 binding sites, about ten occupied by atoms, exchanges energy and atoms with a gas reservoir at temperature T and chemical potential mu. A zoom on one occupied site shows its atom vibrating in a harmonic well." class="dia" font-family="inherit" fill="currentColor">
+  <defs>
+    <marker id="d1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L10,5 L0,9 z" fill="currentColor"/>
+    </marker>
+    <marker id="d1-at" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10,1 L0,5 L10,9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- the solid -->
+  <rect x="35" y="45" width="290" height="200" rx="14" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>
+
+  <!-- 6 x 4 sites (open) -->
+  <g fill="var(--bg)" stroke="currentColor" stroke-width="1.3">
+    <circle cx="70" cy="80" r="13"/><circle cx="114" cy="80" r="13"/><circle cx="158" cy="80" r="13"/><circle cx="202" cy="80" r="13"/><circle cx="246" cy="80" r="13"/><circle cx="290" cy="80" r="13"/>
+    <circle cx="70" cy="124" r="13"/><circle cx="114" cy="124" r="13"/><circle cx="158" cy="124" r="13"/><circle cx="202" cy="124" r="13"/><circle cx="246" cy="124" r="13"/><circle cx="290" cy="124" r="13"/>
+    <circle cx="70" cy="168" r="13"/><circle cx="114" cy="168" r="13"/><circle cx="158" cy="168" r="13"/><circle cx="202" cy="168" r="13"/><circle cx="246" cy="168" r="13"/><circle cx="290" cy="168" r="13"/>
+    <circle cx="70" cy="212" r="13"/><circle cx="114" cy="212" r="13"/><circle cx="158" cy="212" r="13"/><circle cx="202" cy="212" r="13"/><circle cx="246" cy="212" r="13"/><circle cx="290" cy="212" r="13"/>
+  </g>
+  <!-- 10 atoms -->
+  <g fill="currentColor">
+    <circle cx="114" cy="80" r="6"/><circle cx="246" cy="80" r="6"/><circle cx="290" cy="80" r="6"/>
+    <circle cx="70" cy="124" r="6"/><circle cx="158" cy="124" r="6"/>
+    <circle cx="202" cy="168" r="6"/><circle cx="290" cy="168" r="6"/>
+    <circle cx="70" cy="212" r="6"/><circle cx="158" cy="212" r="6"/><circle cx="246" cy="212" r="6"/>
+  </g>
+
+  <text x="35" y="272" font-size="14" fill="currentColor"><tspan font-style="italic">M</tspan> sites, fixed volume <tspan font-style="italic">V</tspan></text>
+
+  <!-- callout / zoom on one occupied site -->
+  <circle cx="246" cy="212" r="19" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="246" y1="231" x2="246" y2="290" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <rect x="186" y="290" width="120" height="78" rx="10" fill="var(--bg)" stroke="currentColor" stroke-width="1.2"/>
+  <path d="M200 302 Q246 398 292 302" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="246" cy="339" r="6" fill="currentColor"/>
+  <line x1="228" y1="322" x2="264" y2="322" stroke="var(--mute)" stroke-width="1.2" marker-start="url(#d1-at)" marker-end="url(#d1-ah)"/>
+  <text x="318" y="326" font-size="13" fill="currentColor">vibrates in a</text>
+  <text x="318" y="343" font-size="13" fill="currentColor">harmonic well</text>
+
+  <!-- exchange arrows -->
+  <line x1="338" y1="120" x2="428" y2="120" stroke="currentColor" stroke-width="1.4" marker-start="url(#d1-at)" marker-end="url(#d1-ah)"/>
+  <text x="383" y="110" font-size="14" text-anchor="middle" fill="currentColor">energy</text>
+  <line x1="338" y1="182" x2="428" y2="182" stroke="currentColor" stroke-width="1.4" marker-start="url(#d1-at)" marker-end="url(#d1-ah)"/>
+  <text x="383" y="172" font-size="14" text-anchor="middle" fill="currentColor">atoms</text>
+
+  <!-- reservoir -->
+  <rect x="440" y="35" width="240" height="225" rx="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="7 5"/>
+  <text x="560" y="66" font-size="15" text-anchor="middle" fill="currentColor">reservoir<tspan dx="9" font-style="italic">T</tspan>, <tspan font-style="italic">μ</tspan></text>
+  <g fill="currentColor">
+    <circle cx="482" cy="112" r="6"/><circle cx="602" cy="100" r="6"/><circle cx="650" cy="158" r="6"/>
+    <circle cx="525" cy="172" r="6"/><circle cx="600" cy="214" r="6"/><circle cx="478" cy="232" r="6"/>
+  </g>
+</svg></div>

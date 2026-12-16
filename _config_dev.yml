@@ -1,0 +1,42 @@
+# Local preview settings, layered on top of _config.yml by bin/preview:
+#   bundle exec jekyll serve --config _config.yml,_config_dev.yml
+# The deploy never reads this file.
+#
+# The notebook pages are left out because nbconvert re-runs on every rebuild and
+# makes each save take several seconds. Jekyll replaces the exclude list instead
+# of merging it, so the whole list from _config.yml is repeated here.
+
+imagemagick:
+  enabled: false
+
+exclude:
+  - AGENTS.md
+  - al-folio-upgrade-report.md
+  - bin/
+  - CLAUDE.md
+  - Dockerfile
+  - docker-compose.yml
+  - docker-compose-slim.yml
+  - docs/
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE
+  - lighthouse_results/
+  - package.json
+  - package-lock.json
+  - purgecss.config.js
+  - README.md
+  - readme_preview/
+  - requirements.txt
+  - test/
+  - README-zhe.md
+  - gems/
+  - migrations/
+  - vendor
+  # preview only
+  - assets/jupyter/
+  - _models/axial-dispersion/
+  - _models/dual-partition-2slp/
+  - .agents/
+  - .claude/
+  - .codex/

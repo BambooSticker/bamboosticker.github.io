@@ -1,0 +1,21 @@
+<div class="legend" aria-hidden="true"><span><i class="sw"></i>Quantum oscillator</span><span><i class="sw d"></i>Classical limit, \(R\)</span></div>
+<div class="card"><h4>One harmonic mode</h4><div class="fig"><svg id="gV" role="img" aria-label="Molar heat capacity of one harmonic vibration against temperature in units of its vibrational temperature. It is zero at low temperature, rises steeply near T equal to theta vib, reaching 0.92 R there, and levels off at the classical value R."></svg></div></div>
+<script>
+{
+const {frame, curve, sub, redraw} = GP;
+/* heat capacity of one harmonic mode per mole, in units of R, at t = T/theta (x = theta/T) */
+const cvib=t=>{if(!(t>0))return 0;const x=1/t;if(x>50)return 0;const e=Math.expm1(x);return x*x*(e+1)/(e*e)};
+/* Figure 4: one mode against T / theta_vib */
+function drawFig4(){
+ frame('gV',{x:[0,3],y:[0,1.1],xt:[0,0.5,1,1.5,2,2.5,3],yt:[0,0.25,0.5,0.75,1],xl:sub('T / θ','vib')},(X,Y,b)=>{
+  /* "frozen" sits on the axis just right of the foot of the curve (cvib(0.19) = 0.15) and points back at it */
+  const xF=X(0.19)+6;
+  return{lines:`<line class="grid" x1="${X(1)}" x2="${X(1)}" y1="${Y(0)}" y2="${Y(1.1)}"/>`+curve(()=>1,[0,3],X,Y,'dash',2)+curve(cvib,[0,3],X,Y,'val',300),
+   top:`<text class="lbl" x="${b.L}" y="${b.T-7}">${sub('c','vib',' / R')}</text>`+
+    `<text x="${X(1)+5}" y="${b.T+12}">${sub('T = θ','vib')}</text>`+
+    `<text x="${xF}" y="${Y(0)-6}">← frozen</text>`+
+    `<text x="${X(3)}" y="${Y(1)-6}" text-anchor="end">classical</text>`}});
+}
+redraw(drawFig4, ['gV']);
+}
+</script>

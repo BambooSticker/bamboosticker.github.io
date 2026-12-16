@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+{%- comment -%}
+  Gallery pages written in Markdown, in _models/<slug>/<slug>.md, next to their figures. The LaTeX-style blocks in the source
+  (\begin{side}, \begin{figure}, \begin{lab}, ...) are turned into HTML by _plugins/gallery_markup.rb,
+  which also wraps the content in its <main> and <section> bands.
+  Front matter:
+    title, description (gallery list), dek (line under the title), source (footer), github (optional)
+    head_title, head_description   optional: browser-tab title and search description, if not the title and dek
+    byline                         optional: footer opening, default "By"
+    outline: false                 no outline under the title
+    shared_style: false            the page brings its whole stylesheet in _models/<slug>/_style.html
+{%- endcomment -%}
+<html lang="en"{% if jekyll.environment != "production" %} data-dev{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.head_title | default: page.title }} · {{ site.first_name }} {{ site.last_name }}</title>
+<meta name="description" content="{{ page.head_description | default: page.dek | default: page.description | strip_html | strip_newlines | escape }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="icon" href="{{ 'assets/img/favicon-squirtle.png' | relative_url }}">
+<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],tags:'ams'},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+{%- unless page.shared_style == false %}
+<link rel="stylesheet" href="{{ '/assets/css/gallery-page.css' | relative_url | bust_file_cache }}">
+{%- endunless %}
+<style>
+/* pieces of the Markdown pages that every page needs, whatever its stylesheet */
+section.band:not(.lab)>.read:first-child>h2:first-child{margin-top:0}
+.tab figcaption{margin:0 0 6px}
+.tab .tbl{margin:0}
+.pending{border:1.5px dashed var(--mute);border-radius:8px;padding:12px 16px;color:var(--mute);font-size:14.5px}
+.pending b{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.pending p{margin:0}
+.read mjx-container[jax="SVG"] a{fill:currentColor;stroke:currentColor}
+</style>
+{{ page.page_style }}
+<script src="{{ '/assets/js/gallery-page.js' | relative_url | bust_file_cache }}"></script>
+{% al_analytics_scripts %}
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="read">
+  <p class="back"><a href="{{ '/gallery/' | relative_url }}">← Model gallery</a></p>
+  <h1>{{ page.title }}</h1>
+  {%- if page.dek %}
+  <p class="dek">{{ page.dek }}</p>
+  {%- endif %}
+  {%- unless page.outline == false %}
+  <nav class="toc" aria-label="Outline"><p class="toc-h">Outline</p><ol id="toc"></ol></nav>
+  {%- endunless %}
+ </div>
+</header>
+
+{{ content }}
+<footer class="band"><div class="read">{{ page.byline | default: "By" }} <a href="{{ '/' | relative_url }}">{{ site.first_name }} {{ site.last_name }}</a>.{% if page.source %} {{ page.source }}{% endif %}{% if page.github %} The code is in the <a href="{{ page.github }}">original notebook</a> on GitHub.{% endif %}</div></footer>
+
+<script>GPpage.outline();GPpage.reducedMotion();GPpage.keepScroll();</script>
+{{ page.page_script }}
+</body>
+</html>

@@ -1,0 +1,51 @@
+<script>
+{
+const $=id=>document.getElementById(id);
+const mu=100,sigma=25,h=2,p=25,K=50,lam=200,N=4;
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+/* standard normal distribution function, by its power series */
+const cdf=z=>{if(z<-8)return 0;if(z>8)return 1;let t=z,s=z;for(let k=3;Math.abs(t)>1e-17;k+=2){t*=z*z/k;s+=t}return .5+s*pdf(z)};
+const n=R=>{const z=(R-mu)/sigma;return sigma*(pdf(z)-z*(1-cdf(z)))};
+const q1=R=>Math.sqrt(2*lam*(K+p*n(R))/h),q2=R=>p*lam*(1-cdf((R-mu)/sigma))/h;
+/* equation 2 solved for R; q2 decreases in R */
+const rOf=Q=>{let a=0,b=300;for(let i=0;i<60;i++){const m=(a+b)/2;if(q2(m)>Q)a=m;else b=m}return(a+b)/2};
+const it=[];{let Q=Math.sqrt(2*K*lam/h);for(let i=0;i<N;i++){const R=rOf(Q);it.push({Q,R});Q=q1(R)}}
+let Qs=it[N-1].Q;for(let i=0;i<40;i++)Qs=q1(rOf(Qs));const Rs=rOf(Qs);
+const st={i:N-1};
+const lab=v=>v.toLocaleString('en-US');
+function frame(id,xr,yr,xt,yt,body){
+ const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=46,Rt=18,T=22,B=26,w=W-L-Rt,hh=H-T-B,X=v=>L+(v-xr[0])/(xr[1]-xr[0])*w,Y=v=>T+(yr[1]-v)/(yr[1]-yr[0])*hh;
+ let o=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T}" width="${w}" height="${hh}"/></clipPath></defs>`;
+ o+=yt.map(v=>`<line class="${v===0?'zero':'grid'}" x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${lab(v)}</text>`).join('');
+ o+=xt.map(v=>`<text x="${X(v)}" y="${H-7}" text-anchor="middle">${lab(v)}</text>`).join('');
+ o+=`<text class="lbl" x="${W-2}" y="${H-7}" text-anchor="end">R</text><text class="lbl" x="${L-7}" y="${T-9}" text-anchor="end">Q</text>`;
+ const b=body(X,Y,L,w);
+ s.innerHTML=o+`<g clip-path="url(#${id}c)">${b.lines}</g>${b.top}`;
+}
+function curve(f,xr,X,Y,c){let d='';for(let i=0;i<=240;i++){const v=xr[0]+(xr[1]-xr[0])*i/240;d+=(i?'L':'M')+X(v).toFixed(1)+' '+Y(f(v)).toFixed(1)}return`<path class="${c}" d="${d}"/>`}
+/* one step of the path, with an arrowhead in the middle if there is room */
+function step(x0,y0,x1,y1){
+ const len=Math.hypot(x1-x0,y1-y0);let o=`<line class="cut" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;
+ if(len>24){const ux=(x1-x0)/len,uy=(y1-y0)/len,mx=(x0+x1)/2+5*ux,my=(y0+y1)/2+5*uy;o+=`<path class="arr" d="M${mx} ${my}L${mx-11*ux-5*uy} ${my-11*uy+5*ux}L${mx-11*ux+5*uy} ${my-11*uy-5*ux}Z"/>`}
+ return o;
+}
+function render(){
+ $('oI').textContent=st.i;
+ const a=[0,300],b=[141,144];
+ frame('gE',a,[0,2500],[0,50,100,150,200,250],[0,500,1000,1500,2000,2500],(X,Y)=>({lines:curve(q1,a,X,Y,'val')+curve(q2,a,X,Y,'dash'),
+  top:`<circle class="ring" cx="${X(Rs)}" cy="${Y(Qs)}" r="6"/><text class="lbl" x="${X(Rs)+10}" y="${Y(Qs)-12}">(${Rs.toFixed(1)}, ${Qs.toFixed(1)})</text>`}));
+ frame('gP',b,[95,125],[141,141.5,142,142.5,143,143.5],[95,100,105,110,115,120,125],(X,Y,L,w)=>{
+  let l=`<line class="opt" x1="${L}" x2="${L+w}" y1="${Y(it[0].Q)}" y2="${Y(it[0].Q)}"/>`+curve(q1,b,X,Y,'val')+curve(q2,b,X,Y,'dash');
+  for(let i=1;i<=st.i;i++){const u=it[i-1],v=it[i];l+=step(X(u.R),Y(u.Q),X(u.R),Y(v.Q))+step(X(u.R),Y(v.Q),X(v.R),Y(v.Q))}
+  const s=it[0];
+  return{lines:l,top:`<circle class="ring" cx="${X(Rs)}" cy="${Y(Qs)}" r="9"/>`+it.slice(0,st.i+1).map(v=>`<circle class="dot" cx="${X(v.R)}" cy="${Y(v.Q)}" r="4.5"/>`).join('')+`<text class="lbl start" x="${X(s.R)-10}" y="${Y(s.Q)+18}" text-anchor="end">Start</text>`}});
+ $('tb').innerHTML=it.map((v,i)=>`<tr${i<=st.i?'':' class="off"'}><td>${i}</td><td>${v.Q.toFixed(1)}</td><td>${v.R.toFixed(1)}</td></tr>`).join('');
+}
+$('sI').addEventListener('input',e=>{st.i=+e.target.value;render()});
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
+for(const id of ['gE','gP'])ro.observe($(id));
+render();
+}
+</script>

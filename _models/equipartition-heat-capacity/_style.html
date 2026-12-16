@@ -1,0 +1,16 @@
+<style>
+/* animated molecule figures */
+/* Equipartition figures: rigid motions use CSS keyframes, vibrations and foreshortening use SMIL (paused by figs.js). */
+.dia .mol-tr{animation:mol-tr 9s ease-in-out infinite}
+.dia .mol-spin{animation:mol-spin 6s linear infinite}
+@keyframes mol-tr{
+ 0%,22%,33%,55%,66%,88%,100%{transform:translate(0,0) scale(1)}
+ 11%{transform:translate(120px,0) scale(1)}
+ 44%{transform:translate(0,-62px) scale(1)}
+ 77%{transform:translate(-66px,44px) scale(1.1)}
+}
+@keyframes mol-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+ .dia .mol-tr,.dia .mol-spin{animation:none}
+}
+</style>

@@ -1,0 +1,17 @@
+<div class="ctl">
+   <div class="sl"><label for="sL"><span>Iterations</span><output id="oL"></output></label><input type="range" id="sL" min="1" max="8" step="1" value="8"></div>
+   <div class="sl"><label for="sU"><span>Starting input \(u^1\), with initialization</span><output id="oU"></output></label><input type="range" id="sU" min="-1" max="0.25" step="0.01" value="-0.45"></div>
+   <label class="tog" for="kZ"><input type="checkbox" id="kZ"> Zoom in on \(u^*\)</label>
+  </div>
+<div class="legend" aria-hidden="true">
+   <span><i class="sw"></i>Value function \(\mathcal S(u)\)</span>
+   <span><i class="sw c"></i>Benders cut (fainter is earlier)</span>
+   <span><i class="sw o"></i>Input \(u^l\)</span>
+   <span><i class="sw d"></i>Piecewise affine approximation</span>
+  </div>
+<div class="plots">
+   <div class="card"><h4>Cuts <span>without initialization</span></h4><div class="fig"><svg id="gC0" role="img" aria-label="Value function and Benders cuts, without initialization"></svg></div></div>
+   <div class="card"><h4>Cuts <span>with initialization</span></h4><div class="fig"><svg id="gC1" role="img" aria-label="Value function and Benders cuts, with initialization"></svg></div></div>
+   <div class="card"><h4>Approximation <span>without initialization</span></h4><div class="fig"><svg id="gA0" role="img" aria-label="Value function and its piecewise affine approximation, without initialization"></svg></div></div>
+   <div class="card"><h4>Approximation <span>with initialization</span></h4><div class="fig"><svg id="gA1" role="img" aria-label="Value function and its piecewise affine approximation, with initialization"></svg></div></div>
+  </div>
