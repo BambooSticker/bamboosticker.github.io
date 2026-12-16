@@ -1,0 +1,17 @@
+<div class="vp">
+ <div class="ctl vp-ctl">
+  <fieldset class="seg" id="lab-n"><legend>Exponent \(n\)</legend><label><input type="radio" name="lab-n" value="1"><span>1</span></label><label><input type="radio" name="lab-n" value="2" checked><span>2</span></label><label><input type="radio" name="lab-n" value="8"><span>8</span></label><label><input type="radio" name="lab-n" value="inf" aria-label="infinity, hard box"><span>∞</span></label></fieldset>
+  <div class="sl"><label for="lab-h"><span>Wall position \(L/2\)</span><output id="lab-ho">0.60</output></label><input type="range" id="lab-h" min="0.3" max="3" step="0.05" value="0.6"></div>
+ </div>
+ <div class="vp-bar">
+  <div><span class="vp-k" id="lab-prek">Presets</span><div class="vp-row" id="lab-pre" role="group" aria-labelledby="lab-prek"><button type="button" data-p="far">Walls far</button><button type="button" data-p="cut">Walls cut into the well</button><button type="button" data-p="box">Hard box</button></div></div>
+  <div class="vp-row vp-run"><fieldset class="seg" id="lab-speed"><legend>Speed</legend><label><input type="radio" name="lab-speed" value="1" checked><span>1×</span></label><label><input type="radio" name="lab-speed" value="20"><span>20×</span></label></fieldset><button type="button" id="lab-play">Pause</button><button type="button" id="lab-reset">Reset</button></div>
+ </div>
+ <div class="stats">
+  <div><b>Wall hits</b><span id="lab-hits">0</span></div>
+  <div><b>Measured P</b><span id="lab-p">–</span></div>
+  <div><b>Theory \(k_BT\rho_w\)</b><span id="lab-pt"></span></div>
+ </div>
+ <div class="legend" aria-hidden="true"><span><i class="sw"></i>\(U(x)\)</span><span><i class="sw b"></i>Visited positions</span><span><i class="sw d"></i>Theory \(\rho(x)\)</span><span><i class="sw r"></i>\(\rho_w\) at the wall</span></div>
+ <div class="card"><canvas id="lab-c" class="vp-cv" role="img" aria-label="A particle moving in the potential between two walls, with a histogram of its positions"></canvas><div class="vp-erg"><div class="fig"><svg id="lab-e" role="img" aria-label="Running time average of the wall pressure against simulation time, approaching the dashed ensemble average k_B T rho_w"></svg></div></div></div>
+</div>

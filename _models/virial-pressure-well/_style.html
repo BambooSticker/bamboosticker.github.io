@@ -1,0 +1,17 @@
+<style>
+/* virial-pressure-well: only what its lab needs; everything else is the shared gallery style.
+   One colour, --hit, marks the wall hits: the red momentum numbers and the wall flash (Zhe asked for red). */
+:root{--hit:light-dark(#d32f2f,#ff6b6b)}
+.vp .vp-ctl{grid-template-columns:auto minmax(200px,1fr);gap:6px 36px;align-items:end}
+.vp .vp-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 18px;margin:0 0 14px}
+.vp .vp-k{display:block;font-size:14.5px;font-weight:500;margin-bottom:4px}
+.vp .vp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:end}
+.vp #lab-play{min-width:84px}
+.vp .stats{grid-template-columns:repeat(3,1fr)}
+.vp .card{padding:6px 6px 2px}
+.vp-cv{display:block;width:100%;height:320px;touch-action:pan-y}
+.vp .vp-erg{border-top:1px solid var(--rule);margin-top:2px;padding-top:4px}
+.vp .vp-erg .fig{height:190px}
+@media(max-width:700px){.vp .vp-ctl{grid-template-columns:minmax(0,1fr)}.vp .stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.vp-cv{height:300px}.vp .vp-row button{padding:0 11px}}
+</style>

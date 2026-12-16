@@ -1,0 +1,48 @@
+<style>
+/* Figure 1 only: Zhe asked for coloured curves here (2026-12-13), since four black line styles looked messy.
+   Blue, orange and green for n = 1, 2, 8; the hard box in black; the container walls in grey. */
+#fig-potential{--pot1:light-dark(#1c64b4,#74b0f0);--pot2:light-dark(#d9480f,#ff8f5a);--pot8:light-dark(#2b8a3e,#69db7c)}
+#fig-potential .fig svg .c1{stroke:var(--pot1);stroke-width:2.2;fill:none}
+#fig-potential .fig svg .c2{stroke:var(--pot2);stroke-width:2.2;fill:none}
+#fig-potential .fig svg .c8{stroke:var(--pot8);stroke-width:2.2;fill:none}
+#fig-potential .fig svg .hard{stroke:var(--ink);stroke-width:2.6;stroke-linejoin:miter;fill:none}
+#fig-potential .fig svg .wall{stroke:var(--mute);stroke-width:1.6}
+#fig-potential .fig svg .hatch{stroke:var(--mute);stroke-width:1;opacity:.6}
+#fig-potential .sw.c1{border-top:3px solid var(--pot1)}
+#fig-potential .sw.c2{border-top:3px solid var(--pot2)}
+#fig-potential .sw.c8{border-top:3px solid var(--pot8)}
+#fig-potential .sw.h{border-top:3px solid var(--ink)}
+#fig-potential .sw.w{width:14px;height:12px;border:0;border-left:2px solid var(--mute);background:repeating-linear-gradient(135deg,var(--rule) 0 1.2px,transparent 1.2px 4px)}
+</style>
+<div class="legend" aria-hidden="true"><span><i class="sw c1"></i>\(n=1\)</span><span><i class="sw c2"></i>\(n=2\)</span><span><i class="sw c8"></i>\(n=8\)</span><span><i class="sw h"></i>\(n\to\infty\) (hard box)</span><span><i class="sw w"></i>Container wall</span></div>
+<div class="card"><h4>The potential \(U(x)=a|x|^n\)</h4><div class="fig"><svg id="potential-g" role="img" aria-label="The potential a times the absolute value of x to the power n, for x from minus 2 to 2. The n equals 1 curve is a V, n equals 2 is a parabola, and n equals 8 is flat near zero and rises steeply near x equals plus or minus 1. The n to infinity limit is a hard box with vertical walls at x equals plus or minus 1 and a flat bottom. Hatched container walls stand at minus L over 2 and L over 2, x equals plus or minus 1.6."></svg></div></div>
+<script>
+{
+const {frame, curve, redraw} = GP;
+/* U(x) = |x|^n (a = 1) for n = 1, 2, 8 and the n -> infinity box, with container walls at +-L/2 = +-1.6 */
+const hw = 1.6;
+function draw() {
+ frame('potential-g', {x:[-2,2], y:[0,3], xt:[-2,-1,0,1,2], yt:[0,1,2,3], xl:'x'}, (X, Y, b) => {
+  /* hard box: walls at |x| = 1, flat bottom at U = 0 (drawn first, under the curves) */
+  const box = `<path class="hard" d="M${X(-1)} ${Y(3)-4}V${Y(0)}H${X(1)}V${Y(3)-4}"/>`;
+  /* container walls: a solid line with short hatch strokes on the outer side */
+  const wall = (s) => {
+   const x = X(s*hw), y0 = b.T, y1 = b.T + b.h;
+   let d = `<line class="wall" x1="${x}" x2="${x}" y1="${y0}" y2="${y1}"/>`;
+   for (let y = y0 + 6; y <= y1; y += 9) d += `<line class="hatch" x1="${x}" x2="${x + s*7}" y1="${y}" y2="${y - 7}"/>`;
+   return d;
+  };
+  return {
+   lines: box + wall(-1) + wall(1) +
+    curve((x) => Math.abs(x), [-2,2], X, Y, 'c1', 4) +
+    curve((x) => x*x, [-2,2], X, Y, 'c2', 240) +
+    curve((x) => Math.abs(x)**8, [-2,2], X, Y, 'c8', 400),
+   top: `<text class="lbl" x="${b.L}" y="${b.T-7}">U(x)</text>` +
+    `<text x="${X(-hw)+12}" y="${b.T+13}">−L/2</text>` +
+    `<text x="${X(hw)-12}" y="${b.T+13}" text-anchor="end">L/2</text>`
+  };
+ });
+}
+redraw(draw, ['potential-g']);
+}
+</script>

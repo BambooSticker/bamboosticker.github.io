@@ -1,0 +1,258 @@
+<script>
+/* virial-pressure-well lab: one particle in U(x) = a|x|^n between hard walls, Langevin dynamics, wall pressure measured as impulse per time */
+{
+const {$, ticks, curve, frame} = GP;
+/* ---- core: one particle in U(x) = a|x|^n between hard walls at x = ±h (units k_BT = m = a = 1) ---- */
+/* potential; n = Infinity is the hard box |x| < 1 */
+function U(n,x){const a=Math.abs(x);if(n===Infinity)return a<=1?0:Infinity;return Math.pow(a,n)}
+/* force -dU/dx (zero inside the hard box) */
+function F(n,x){if(n===Infinity||x===0)return 0;const a=Math.abs(x);return -Math.sign(x)*n*Math.pow(a,n-1)}
+/* effective wall half-width: for the box the box walls are the container */
+function wallOf(n,h){return n===Infinity?Math.min(h,1):h}
+/* Simpson on [0,w] of g(x) e^{-(U(x)-U0)}, U0 = min U on [0,w] = U(0) = 0, doubled by symmetry */
+function _simp(n,w,g){
+ const N=4000,d=w/N,U0=U(n,0);let s=0;
+ for(let i=0;i<=N;i++){const x=i*d,u=U(n,x),f=g(u)*Math.exp(-(u-U0));s+=(i===0||i===N?1:i%2?4:2)*f}
+ return {v:2*s*d/3,U0};
+}
+const _zcache=new Map();
+function Zconf(n,h){
+ const w=wallOf(n,h);if(n===Infinity)return 2*w;
+ const k=n+'|'+h;let z=_zcache.get(k);
+ if(z===undefined){const r=_simp(n,w,()=>1);z=r.v*Math.exp(-r.U0);if(_zcache.size>200)_zcache.clear();_zcache.set(k,z)}
+ return z;
+}
+function rhoX(n,h,x){const w=wallOf(n,h);if(Math.abs(x)>w)return 0;if(n===Infinity)return 1/(2*w);return Math.exp(-U(n,x))/Zconf(n,h)}
+/* wall pressure k_BT rho(w) */
+function Ptheory(n,h){const w=wallOf(n,h);if(n===Infinity)return 1/(2*w);return Math.exp(-U(n,w))/Zconf(n,h)}
+function meanU(n,h){if(n===Infinity)return 0;const w=wallOf(n,h),r=_simp(n,w,u=>u);return r.v*Math.exp(-r.U0)/Zconf(n,h)}
+/* standard normal, Box-Muller with the spare value kept */
+let _gSpare=null;
+function gauss(){
+ if(_gSpare!==null){const g=_gSpare;_gSpare=null;return g}
+ let u=0;while(u===0)u=Math.random();
+ const r=Math.sqrt(-2*Math.log(u)),t=2*Math.PI*Math.random();_gSpare=r*Math.sin(t);return r*Math.cos(t);
+}
+function newState(){return {x:0,v:gauss(),t:0,J:0,hits:0}}
+/* A sub-step with elastic reflection at x = ±w; each bounce delivers 2|v| to that wall */
+function _drift(s,w,d,onHit){
+ s.x+=d*s.v;
+ while(s.x>w||s.x<-w){
+  const side=s.x>w?1:-1;s.x=2*side*w-s.x;s.v=-s.v;
+  const imp=2*Math.abs(s.v);s.J+=imp;s.hits++;if(onHit)onHit(side,imp);
+ }
+}
+function _baoab(s,n,w,dt,gamma,onHit){
+ s.v+=0.5*dt*F(n,s.x);
+ _drift(s,w,0.5*dt,onHit);
+ const c=Math.exp(-gamma*dt);s.v=c*s.v+Math.sqrt(1-c*c)*gauss();
+ _drift(s,w,0.5*dt,onHit);
+ s.v+=0.5*dt*F(n,s.x);
+}
+/* one BAOAB Langevin step; substeps when the local stiffness makes omega*dt large (steep n far out) */
+function step(s,n,h,dt,gamma,onHit){
+ const w=wallOf(n,h);let m=1;
+ if(n!==Infinity&&n>1){const a=Math.abs(s.x),om=Math.sqrt(n*(n-1)*Math.pow(a,n-2)),f=Math.abs(F(n,s.x));m=Math.max(1,Math.ceil(om*dt/0.4),Math.ceil(f*dt/2))}
+ if(m>64)m=64;
+ const d=dt/m;for(let i=0;i<m;i++)_baoab(s,n,w,d,gamma,onHit);
+ s.t+=dt;
+}
+/* ---- wall-pressure simulation panel (uses core: U, F, wallOf, rhoX, Ptheory, newState, step) ---- */
+{
+const cv=$('lab-c'),cx=cv.getContext('2d'),box=cv.closest('.vp');
+const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+const DT=0.002,GAMMA=0.5,SIM_PER_SEC=6,MAX_STEPS=4000,XR=3.2,UTOP=4,TRAIL=22;
+const POP_MS=900,POP_IN=120,FLASH_MS=220,POP_GAP_FAST=1000/6;
+const PRE={far:[2,2.5],cut:[2,0.6],box:[Infinity,1]};
+let n=2,h=0.6,s,hist,nb=1,hbw=1,hN=0,acc=0,playing=!RM.matches,speed=1,visible=true,raf=0,last=0,lastStat=0;
+let ser=[],dS=0.25,nextS=0.25;
+let pops=[],hitsNow=[],pend=null,lastPop=-1e9,flash=[-1e9,-1e9],trail=[];
+let W=0,H=0,dpr=1,col={};
+
+/* colours: resolve the page's CSS variables (light-dark()) through a probe element; --hit is the page's one accent */
+const probe=document.createElement('i');probe.style.display='none';box.appendChild(probe);
+function refreshColors(){
+ for(const k of['ink','mute','rule','bg','panel','hit']){probe.style.color=`var(--${k})`;col[k]=getComputedStyle(probe).color}
+}
+
+/* ---- state ---- */
+function reset(){
+ s=newState();const w=wallOf(n,h);
+ nb=Math.max(12,Math.min(120,Math.round(2*w/0.05)));hbw=2*w/nb;hist=new Float64Array(nb);hN=0;acc=0;
+ pops=[];hitsNow=[];pend=null;trail=[];flash=[-1e9,-1e9];
+ ser=[];dS=0.25;nextS=0.25;
+ stats();draw(performance.now());
+}
+const onHit=(side,imp)=>{hitsNow.push({side,imp})};
+function stats(){
+ const w=wallOf(n,h);
+ $('lab-hits').textContent=s.hits.toLocaleString('en-US');
+ $('lab-p').textContent=s.t>0?(s.J/(2*s.t)).toFixed(3):'–';
+ $('lab-pt').textContent=Ptheory(n,h).toFixed(3);
+ drawErg();
+}
+/* time average of the wall pressure against time, with the ensemble average dashed */
+function drawErg(){
+ const Pt=Ptheory(n,h),T=Math.max(20,s.t),top=Pt>0.05?2*Pt:0.2,g0={PL:W&&W<480?30:36};
+ frame('lab-e',{x:[0,T],y:[0,top],xt:ticks(0,T,5),yt:ticks(0,top,4),xl:'time t',L:g0.PL},(X,Y,b)=>{
+  let d='';for(const [t,p] of ser)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(Math.min(p,top*1.05)).toFixed(1);
+  return{lines:curve(()=>Pt,[0,T],X,Y,'dash',2)+(d?`<path class="val" d="${d}"/>`:''),
+   top:`<text class="lbl" x="${b.L}" y="${b.T-7}">time-averaged P</text><rect x="${X(T)-148}" y="${b.T+2}" width="146" height="42" rx="4" style="fill:var(--bg);opacity:.9"/><line class="val" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+15}" y2="${b.T+15}"/><text x="${X(T)-106}" y="${b.T+19}">time average</text><line class="dash" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+33}" y2="${b.T+33}"/><text x="${X(T)-106}" y="${b.T+37}">⟨P⟩ = k<tspan dy="3" style="font-size:10px">B</tspan><tspan dy="-3">T ρ</tspan><tspan dy="3" style="font-size:10px">w</tspan></text>`}});
+}
+function ui(){
+ const w=wallOf(n,h),key=n===Infinity?'inf':String(n);
+ for(const r of document.querySelectorAll('input[name="lab-n"]'))r.checked=r.value===key;
+ $('lab-ho').textContent=w<h?`${w.toFixed(2)} (box walls)`:h.toFixed(2);
+ cv.setAttribute('aria-label',`One particle in the potential U = |x|${n===Infinity?' hard box of half-width 1':'^'+n}, between walls at x = ±${w.toFixed(2)}, with a histogram of visited positions against the theoretical density`);
+}
+function setConf(nn,hh){n=nn;h=hh;$('lab-h').value=hh;ui();reset();kick()}
+
+/* ---- geometry ---- */
+function geo(){
+ const narrow=W<480,PL=narrow?30:36,PR=10,PT=30,MB=H-(narrow?124:132),HT=MB+30,HB=H-26;
+ const kx=(W-PL-PR)/(2*XR),ky=(MB-PT)/UTOP;
+ return{narrow,PL,PR,PT,MB,HT,HB,kx,ky,X:x=>PL+(x+XR)*kx,Y:u=>MB-u*ky,fs:narrow?11:12.5};
+}
+function uOf(x){return n===Infinity?0:U(n,x)}
+/* bead centre resting on the curve, offset along the upward normal, kept off the wall bars */
+function bead(g,x,r,w){
+ const u=uOf(x);let px=g.X(x),py;
+ if(u>=UTOP)py=g.PT-r;
+ else{const m=n===Infinity?0:F(n,x)*g.ky/g.kx,l=Math.hypot(1,m);px+=r*m/l;py=g.Y(u)-r/l}
+ const lo=g.X(-w)+3+r,hi=g.X(w)-3-r;return[Math.min(hi,Math.max(lo,px)),py];
+}
+
+/* ---- drawing ---- */
+function draw(now){
+ if(!W)return;
+ const g=geo(),w=wallOf(n,h),c=cx,fnt=(sz,wt)=>`${wt||''} ${sz}px 'IBM Plex Sans',system-ui,sans-serif`;
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ c.lineCap='butt';c.lineJoin='round';c.setLineDash([]);
+ /* axes and grid */
+ c.font=fnt(g.fs);c.fillStyle=col.mute;c.textAlign='right';c.textBaseline='middle';
+ for(let u=0;u<=UTOP;u++){
+  c.strokeStyle=u===0?col.mute:col.rule;c.lineWidth=1;c.beginPath();c.moveTo(g.PL,g.Y(u)+.5);c.lineTo(W-g.PR,g.Y(u)+.5);c.stroke();
+  c.fillText(u,g.PL-6,g.Y(u));
+ }
+ c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=col.ink;c.font=fnt(g.fs,500);
+ c.fillText('U / k',g.PL-2,g.PT-14);let tw=c.measureText('U / k').width;c.font=fnt(g.fs*0.8,500);c.fillText('B',g.PL-2+tw,g.PT-11);
+ tw+=c.measureText('B').width;c.font=fnt(g.fs,500);c.fillText('T',g.PL-2+tw,g.PT-14);
+ /* clip to plot */
+ c.save();c.beginPath();c.rect(g.PL,g.PT-14,W-g.PL-g.PR,g.MB-g.PT+16);c.clip();
+ /* potential: faint outside the walls, black inside */
+ const path=(a,b)=>{c.beginPath();const N=Math.max(2,Math.round((g.X(b)-g.X(a))/2));for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,u=Math.min(uOf(x),UTOP+0.6);i?c.lineTo(g.X(x),g.Y(u)):c.moveTo(g.X(x),g.Y(u))}c.stroke()};
+ c.lineWidth=1.6;c.strokeStyle=col.rule;
+ if(n===Infinity){
+  c.beginPath();c.moveTo(g.X(-1),g.Y(UTOP+0.6));c.lineTo(g.X(-1),g.Y(0));c.lineTo(g.X(1),g.Y(0));c.lineTo(g.X(1),g.Y(UTOP+0.6));c.stroke();
+ }else{path(-XR,-w);path(w,XR)}
+ c.lineWidth=2.2;c.strokeStyle=col.ink;path(-w,w);
+ /* hatching outside each wall */
+ const bw=5,hw=16;
+ for(const side of[-1,1]){
+  const k=side>0?1:0,f=(now-flash[k])/FLASH_MS,sh=f<1&&!RM.matches?side*2.5*(1-f)*Math.sin(f*Math.PI*3):0;
+  const xw=g.X(side*w)+side*bw/2+sh,x0=side>0?xw:xw-hw;
+  c.save();c.beginPath();c.rect(x0,g.PT-12,hw,g.MB-g.PT+14);c.clip();
+  c.strokeStyle=col.mute;c.lineWidth=1;c.beginPath();
+  for(let y=g.PT-12-hw;y<g.MB+hw;y+=7){c.moveTo(x0,y+hw);c.lineTo(x0+hw,y)}c.stroke();c.restore();
+  const bx=g.X(side*w)-bw/2+sh;
+  c.fillStyle=col.ink;c.fillRect(bx,g.PT-12,bw,g.MB-g.PT+14);
+  if(f<1){c.globalAlpha=1-f;c.fillStyle=col.hit;c.fillRect(bx-1.5,g.PT-12,bw+3,g.MB-g.PT+14);c.globalAlpha=1}
+ }
+ c.restore();
+ /* trail and bead */
+ const r=g.narrow?6:7;
+ for(let i=0;i<trail.length;i++){const[px,py]=bead(g,trail[i],r,w);c.globalAlpha=0.22*(i+1)/trail.length;c.fillStyle=col.mute;c.beginPath();c.arc(px,py,r*0.55,0,7);c.fill()}
+ c.globalAlpha=1;
+ {const[px,py]=bead(g,s.x,r,w);c.fillStyle=col.ink;c.strokeStyle=col.bg;c.lineWidth=1.5;c.beginPath();c.arc(px,py,r,0,7);c.fill();c.stroke()}
+
+ /* histogram strip */
+ const rpk=Math.max(rhoX(n,h,0),Ptheory(n,h)),ymax=1.25*rpk,Yh=v=>g.HB-Math.min(v,ymax*1.04)/ymax*(g.HB-g.HT);
+ c.strokeStyle=col.rule;c.lineWidth=1;
+ for(const side of[-1,1]){c.beginPath();c.moveTo(g.X(side*w)+.5,g.HT-6);c.lineTo(g.X(side*w)+.5,g.HB);c.stroke()}
+ if(hN>0){
+  c.fillStyle=col.rule;c.strokeStyle=col.mute;c.lineWidth=0.6;
+  for(let i=0;i<nb;i++){if(!hist[i])continue;const d=hist[i]/(hN*hbw),xa=g.X(-w+i*hbw),xb=g.X(-w+(i+1)*hbw),y=Yh(d);c.fillRect(xa,y,xb-xa,g.HB-y);c.strokeRect(xa,y,xb-xa,g.HB-y)}
+ }
+ c.strokeStyle=col.mute;c.lineWidth=1;c.beginPath();c.moveTo(g.PL,g.HB+.5);c.lineTo(W-g.PR,g.HB+.5);c.stroke();
+ c.strokeStyle=col.ink;c.lineWidth=2.2;c.setLineDash([7,5]);c.beginPath();
+ {const N=Math.max(2,Math.round((g.X(w)-g.X(-w))/2));for(let i=0;i<=N;i++){const x=-w+2*w*i/N,y=Yh(rhoX(n,h,x));i?c.lineTo(g.X(x),y):c.moveTo(g.X(x),y)}}
+ c.stroke();c.setLineDash([]);
+ const rw=Ptheory(n,h);
+ for(const side of[-1,1]){c.beginPath();c.arc(g.X(side*w),Yh(rw),4.5,0,7);c.fillStyle=col.bg;c.fill();c.strokeStyle=col.ink;c.lineWidth=1.8;c.stroke()}
+ c.font=fnt(g.fs,500);c.fillStyle=col.ink;c.textAlign='left';c.fillText('ρ(x)',g.PL-2,g.HT-8);
+ /* x axis */
+ c.font=fnt(g.fs);c.fillStyle=col.mute;c.textAlign='center';c.strokeStyle=col.mute;c.lineWidth=1;
+ for(let x=-3;x<=3;x++){const px=Math.round(g.X(x))+.5;c.beginPath();c.moveTo(px,g.HB);c.lineTo(px,g.HB+4);c.stroke();c.fillText(x===0?'0':(x<0?'−':'')+Math.abs(x),px,g.HB+17)}
+ c.textAlign='right';c.fillStyle=col.ink;c.font=fnt(g.fs,500);c.fillText('x',W-g.PR,g.narrow?g.HB-6:g.HB+17);
+
+ /* red damage numbers */
+ const sc0=g.narrow?0.85:1,uw=Math.min(uOf(w),UTOP);
+ c.textBaseline='alphabetic';c.lineJoin='round';
+ pops=pops.filter(p=>now-p.t0<POP_MS);
+ for(const p of pops){
+  const age=now-p.t0,a=age/POP_MS,e=1-(1-a)*(1-a);
+  const sc=RM.matches?1:age<POP_IN?1.4-0.4*(age/POP_IN):1;
+  const fsz=(14+12*Math.min(1,Math.max(0,(p.imp-1)/4)))*sc0;
+  /* numbers fly off the outer face of the wall; inside only when the wall is too close to the plot edge */
+  const xo=g.X(p.side*w)+p.side*(bw/2+hw+4),room=p.side>0?W-g.PR-xo:xo-g.PL,out=room>=46*sc0,dir=out?p.side:-p.side;
+  const y0=Math.max(g.PT+46,g.Y(uw)-14)-p.dy,x=(out?xo:g.X(p.side*w)-p.side*(bw/2+6))+dir*10*e,y=y0-40*e;
+  c.save();c.translate(x,y);c.scale(sc,sc);c.globalAlpha=a<0.55?1:Math.max(0,1-(a-0.55)/0.45);
+  c.font=fnt(fsz.toFixed(1),700);c.textAlign=dir>0?'left':'right';
+  c.lineWidth=3.5;c.strokeStyle=col.bg;c.strokeText(p.txt,0,0);c.fillStyle=col.hit;c.fillText(p.txt,0,0);c.restore();
+ }
+ c.globalAlpha=1;
+}
+
+/* ---- loop ---- */
+function spawn(hit,now){
+ const k=hit.side>0?1:0,dy=20*(pops.filter(p=>p.side===hit.side&&now-p.t0<450).length%3);
+ pops.push({side:hit.side,imp:hit.imp,txt:hit.imp.toFixed(1),t0:now,dy});flash[k]=now;lastPop=now;
+}
+function loop(now){
+ raf=0;const rdt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;
+ if(playing&&visible){
+  acc+=rdt*SIM_PER_SEC*speed;let k=Math.floor(acc/DT);if(k>MAX_STEPS){k=MAX_STEPS;acc=0}else acc-=k*DT;
+  const w=wallOf(n,h);
+  for(let i=0;i<k;i++){step(s,n,h,DT,GAMMA,onHit);let b=Math.floor((s.x+w)/hbw);if(b<0)b=0;else if(b>=nb)b=nb-1;hist[b]++;hN++;
+   if(s.t>=nextS){ser.push([s.t,s.J/(2*s.t)]);nextS+=dS;if(ser.length>900){ser=ser.filter((_,j)=>j%2===1);dS*=2}}}
+  trail.push(s.x);if(trail.length>TRAIL)trail.shift();
+  const gap=speed>1?POP_GAP_FAST:0;
+  for(const hit of hitsNow){if(now-lastPop>=gap)spawn(hit,now);else pend=hit}
+  hitsNow.length=0;
+  if(pend&&now-lastPop>=gap){spawn(pend,now);pend=null}
+  if(now-lastStat>100){stats();lastStat=now}
+ }
+ draw(now);
+ const busy=pops.length||now-Math.max(flash[0],flash[1])<FLASH_MS;
+ if(visible&&(playing||busy))raf=requestAnimationFrame(loop);
+}
+function kick(){if(!raf&&visible){last=performance.now();raf=requestAnimationFrame(loop)}}
+
+
+/* ---- controls ---- */
+$('lab-n').addEventListener('change',e=>{const v=e.target.value;setConf(v==='inf'?Infinity:+v,h)});
+$('lab-h').addEventListener('input',e=>setConf(n,+e.target.value));
+$('lab-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p];setConf(p[0],p[1])});
+$('lab-speed').addEventListener('change',e=>{speed=+e.target.value});
+const playBtn=$('lab-play');
+function setPlay(p){playing=p;playBtn.textContent=p?'Pause':'Play';if(p){stats();kick()}else stats()}
+playBtn.addEventListener('click',()=>setPlay(!playing));
+$('lab-reset').addEventListener('click',()=>{reset();kick()});
+
+/* ---- size, theme, visibility ---- */
+function resize(){
+ dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw(performance.now());
+}
+new ResizeObserver(resize).observe(cv);
+new ResizeObserver(()=>drawErg()).observe($('lab-e'));
+new MutationObserver(()=>{refreshColors();draw(performance.now())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{refreshColors();draw(performance.now())});
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{for(const e of es){visible=e.isIntersecting;if(visible)kick()}}).observe(cv);
+
+refreshColors();
+setConf(PRE.cut[0],PRE.cut[1]);
+setPlay(playing);
+}
+}
+</script>
