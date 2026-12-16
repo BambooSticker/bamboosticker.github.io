@@ -49,7 +49,9 @@ Worked examples of every feature (math, Distill-style articles, notebooks, chart
 
 The model gallery is at `/gallery/`. Each model has a page in `_models/`, its notebook copy in `assets/jupyter/gallery/`, and a 4:3 thumbnail in `assets/img/gallery/`. The site renders the notebooks as they are and never runs them. Six models are written as their own HTML pages instead: `planning-horizon.html` (next section), `benders-mpc.html`, `two-stage-robust-opt.html`, `qr-inventory.html`, `adsorption-grand-canonical.html` and `equipartition-heat-capacity.html`.
 
-To add a model:
+To add a model written as its own HTML page, copy `_models/_template.html` to `_models/<slug>.html` and follow the notes at its top. The template follows the style of the newest pages (`adsorption-grand-canonical.html`, `equipartition-heat-capacity.html`): page layout, colours, side notes, figures, plots and an optional interactive lab. Jekyll skips files in `_models/` whose names start with `_`, so the template is never published.
+
+To add a model shown as a notebook:
 
 1. Copy the `.ipynb` into `assets/jupyter/gallery/`.
 2. Copy one of the `_models/*.md` files and edit its `title`, `description`, `img`, `github` and notebook path. `importance` sets the card order.

@@ -1,0 +1,345 @@
+---
+layout: null
+title: "Sentence-case title of the model"
+description: "one lowercase line for the gallery list: what the reader will work out"
+img: assets/img/gallery/new-model.svg
+importance: 8
+permalink: /gallery/new-model/
+---
+{% comment %}
+=====================================================================================
+MODEL GALLERY PAGE TEMPLATE. This file is never published: Jekyll skips files in
+_models/ whose names start with "_". Copy it to _models/<slug>.html, then delete this
+comment block.
+Style: the two newest pages, adsorption-grand-canonical.html and
+equipartition-heat-capacity.html. Copy from them when a pattern below is not enough.
+Front matter
+- title        Sentence case. The gallery list shows it.
+- description  One lowercase line, no final period. The gallery list shows it.
+- img          4:3 thumbnail at assets/img/gallery/<slug>.svg, viewBox 0 0 400 300,
+               white background, #111 ink and #595959 grey, with an aria-label.
+- importance   Order in the gallery: the next free number (the newest page has 7).
+- permalink    /gallery/<slug>/
+- github       Optional: the notebook in BambooSticker/Model-Gallery. Then the footer
+               links to it with {{ page.github }}.
+Writing
+- One page tells one story: model -> derivation in small steps -> what it means.
+  Open with the model and a symbol table, so every symbol is defined before use.
+- Sections are h2, subsections h3. CSS numbers them and the script builds the
+  outline, so never type numbers into headings.
+- End most sections with <p class="next">, a one-line question that leads into
+  the next section.
+- Math is MathJax: \( inline \), \[ display \]. Not $...$. Put the result a
+  section is working towards in <div class="box">. No equation numbers: refer to
+  "the formula for q above" or a section number.
+- Side notes are <aside class="side"> placed just before the paragraph they
+  explain, labelled "Math trick · ...", "Recall · ..." or "Check · ...". They sit
+  in the right margin on wide screens and become inline boxes on narrow ones.
+- Figures: <figure> with "Figure N. ..." in the figcaption, numbered in order.
+  Diagrams are inline SVG in .dia-card. Plots are drawn by the script into
+  .card > .fig > svg.
+- Colour: black, white and neutral greys only, in light and dark. In SVG use
+  currentColor, var(--ink), var(--mute), var(--rule), var(--panel), var(--bg),
+  never a fixed colour. Curves are told apart by line style (.val solid,
+  .dash dashed) and a .legend above the card.
+- Every svg gets role="img" and an aria-label that describes what it shows.
+- Footer: who wrote it and where the material comes from (course, paper, book).
+Before publishing, check the page at phone width and in dark mode.
+=====================================================================================
+{% endcomment %}{% raw %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title Case Version of the Title · Zhe Li</title>
+<meta name="description" content="One or two full sentences for search engines and link previews.">
+{% endraw %}<link rel="canonical" href="{{ page.url | absolute_url }}">
+<link rel="icon" href="{{ 'assets/img/favicon-squirtle.png' | relative_url }}">{% raw %}
+<script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','svg']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+/* Same style as equipartition-heat-capacity.html: black, white and neutral greys only. Curves are told apart by line style.
+   Side notes sit in the right margin on wide screens and become inline boxes on narrow ones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#e8e8e8);--mute:light-dark(#595959,#a8a8a8);--rule:light-dark(#d9d9d9,#3a3a3a);--panel:light-dark(#f5f5f5,#242424)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.read{max-width:760px;margin:0 auto}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
+h2{font-size:clamp(24px,3vw,30px);margin:46px 0 12px}
+h3{font-size:18.5px;margin:30px 0 8px}
+/* numbered sections (h2) and subsections (h3) */
+body{counter-reset:sec}
+h2{counter-increment:sec;counter-reset:sub}
+h3{counter-increment:sub}
+h2::before{content:counter(sec) ".";margin-right:.45em}
+html{scroll-behavior:smooth}
+h2,h3{scroll-margin-top:16px}
+.toc{margin:22px 0 0;padding:12px 0 4px;border-block:1px solid var(--rule);font-size:15px}
+.toc-h{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 6px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:0 0 6px}
+.toc a{text-decoration:none;display:inline-flex}
+.toc .num{flex:none}
+.toc a:hover{text-decoration:underline}
+.toc .num{display:inline-block;min-width:2.2em;font-variant-numeric:tabular-nums}
+.toc ol ol{margin:3px 0 0 2.2em;font-size:14px;color:var(--mute)}
+.toc ol ol li{margin:0 0 3px}
+.toc ol ol a{color:var(--mute)}
+.toc ol ol .num{min-width:2.6em}
+h3::before{content:counter(sec) "." counter(sub);margin-right:.5em}
+p{margin:0 0 14px}
+a{color:var(--ink)}
+.back{margin:0 0 20px;font-size:15px}
+.back a{text-decoration:none}
+.back a:hover{text-decoration:underline}
+.dek{font-size:18.5px;color:var(--mute);margin-bottom:8px}
+.prob{border-block:2px solid var(--ink);padding:6px 0;margin:10px 0 16px}
+mjx-container[display="true"]{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
+ul{padding-left:22px}
+li{margin-bottom:6px}
+.box{border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;padding:4px 16px;margin:16px 0;background:var(--panel)}
+.next{font-style:italic;color:var(--mute);margin-top:22px}
+/* margin notes */
+.side{font-size:14px;line-height:1.5;margin:14px 0;padding:8px 14px;border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;background:var(--panel)}
+.side .k .nt{text-transform:none}
+.side .k{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:3px}
+.side p{margin:0 0 6px}
+.side p:last-child{margin:0}
+.side mjx-container[display="true"]{margin:6px 0!important;font-size:95%}
+@media(min-width:1140px){
+ .read{max-width:1080px;padding-right:320px}
+ .side{float:right;clear:right;width:280px;margin:3px -320px 14px 0;padding:6px 0 0;border:0;border-top:1.5px solid var(--ink);border-radius:0;background:none}
+}
+/* figures */
+.lab{background:var(--panel);border-block:1px solid var(--rule)}
+.lab h2{margin-top:0}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 24px;margin:0 0 14px}
+.ctl .sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
+.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.sw.d{border-top:3px dashed var(--ink)}
+.sw.b{width:14px;height:12px;border:1px solid var(--mute);background:var(--rule)}
+.sw.r{width:12px;height:12px;border:1.8px solid var(--ink);border-radius:50%}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px}
+.card h4{margin:0 0 4px;font-size:14.5px;font-weight:500}
+.fig{position:relative;height:290px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:22px 0}
+figcaption,.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.fig svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig svg .lbl{fill:var(--ink);font-weight:500}
+.fig svg .grid{stroke:var(--rule);stroke-width:1}
+.fig svg .zero{stroke:var(--mute);stroke-width:1}
+.fig svg .tick{stroke:var(--mute);stroke-width:1}
+.fig svg .val{stroke:var(--ink);stroke-width:1.8;fill:none}
+.fig svg .dash{stroke:var(--ink);stroke-width:2.4;stroke-dasharray:8 5;fill:none}
+.fig svg .ring{fill:none;stroke:var(--ink);stroke-width:1.8}
+.fig svg .bar{fill:var(--rule);stroke:var(--mute);stroke-width:.6}
+.dia{display:block;width:100%;height:auto;color:var(--ink)}
+.dia-card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.stats div{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 10px}
+.stats b{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+.stats span{font-size:18px;font-variant-numeric:tabular-nums}
+.warn{font-size:14px;color:var(--mute);min-height:1.4em;margin:0 0 10px}
+.tbl{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500}
+th:first-child,td:first-child{padding-left:0}
+thead tr:last-child th{border-bottom:1.5px solid var(--ink)}
+.sym td:first-child{white-space:nowrap}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:700px){.two{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.fig{height:250px}th,td{padding-inline:8px}}
+@media(max-width:620px){.dia-card.wide{overflow-x:auto}.dia-card.wide .dia{min-width:560px}}
+/* page-specific styles (for example animated figures) go below this line */
+</style>
+  {% endraw %}{% al_analytics_scripts %}{% raw %}
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="read">
+  <p class="back"><a href="{% endraw %}{{ '/gallery/' | relative_url }}{% raw %}">← Model gallery</a></p>
+  <h1>Sentence-case title of the model</h1>
+  <p class="dek">Two sentences: the system, and the question the page answers.</p>
+  <nav class="toc" aria-label="Outline"><p class="toc-h">Outline</p><ol id="toc"></ol></nav>
+ </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+ <div class="read">
+
+  <!-- ================================================================ -->
+  <h2 style="margin-top:28px">The model</h2>
+  <p>Describe the system in words first, then state the problem.</p>
+  <div class="prob">
+   \[ \begin{aligned} \min_{x}\quad & f(x)\\ \text{s.t.}\quad & g(x)\le 0. \end{aligned} \]
+  </div>
+  <div class="tbl">
+   <table class="sym">
+    <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+    <tbody>
+     <tr><td>\(x\)</td><td>Decision or state variable</td></tr>
+     <tr><td>\(f,\ g\)</td><td>Objective and constraint</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <figure>
+   <div class="dia-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" role="img" class="dia" font-family="inherit" fill="currentColor" aria-label="Describe what the diagram shows.">
+    <defs>
+     <!-- prefix marker ids with the figure number (d1-, d2-, ...) so they stay unique on the page -->
+     <marker id="d1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="currentColor"/></marker>
+    </defs>
+    <rect x="60" y="60" width="200" height="100" rx="12" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="160" y="116" font-size="15" text-anchor="middle">system</text>
+    <line x1="270" y1="110" x2="430" y2="110" stroke="currentColor" stroke-width="1.5" marker-end="url(#d1-ah)"/>
+    <text x="350" y="100" font-size="13" text-anchor="middle" fill="var(--mute)">input</text>
+    <rect x="440" y="60" width="200" height="100" rx="12" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="540" y="116" font-size="15" text-anchor="middle" fill="var(--mute)">surroundings</text>
+   </svg></div>
+   <figcaption>Figure 1. A plain sentence that says what to look at.</figcaption>
+  </figure>
+  <p class="next">One-line question that leads into the next section?</p>
+
+  <!-- ================================================================ -->
+  <h2>A step of the derivation</h2>
+  <p>Say what this step does and why, then do it.</p>
+  <aside class="side"><b class="k">Math trick · name of the trick</b><p>The identity used in the next line, \(\int_{-\infty}^{\infty}e^{-ax^2}dx=\sqrt{\pi/a}\), and how to apply it.</p></aside>
+  \[ y(x)=\frac{a}{1+e^{-x}}. \]
+
+  <h3>A subsection</h3>
+  <p>Interpret the result before moving on.</p>
+  <aside class="side"><b class="k">Recall · a fact from earlier</b><p>A short reminder, so the reader does not have to scroll back.</p></aside>
+  <div class="box">
+  \[ y(x)\to a\quad\text{as } x\to\infty. \]
+  </div>
+  <figure>
+   <div class="legend" aria-hidden="true"><span><i class="sw"></i>Exact curve</span><span><i class="sw d"></i>Limit \(a\)</span></div>
+   <div class="card"><h4>Card title: what is plotted</h4><div class="fig"><svg id="g1" role="img" aria-label="Describe the curve: where it starts, where it rises, where it levels off."></svg></div></div>
+   <figcaption>Figure 2. What the plot shows.</figcaption>
+  </figure>
+  <p class="next">One-line question that leads into the lab?</p>
+
+ </div>
+</main>
+
+<!-- Optional: interactive lab. Delete this section if the page has none. -->
+<section class="band lab" aria-label="Interactive lab">
+ <div class="read">
+  <h2>Interactive lab</h2>
+  <p>State the units and which formulas above the lab computes.</p>
+  <div class="ctl">
+   <div class="sl"><label for="sA"><span>Parameter \(a\)</span><output id="oA"></output></label><input type="range" id="sA" min="0.5" max="2" step="0.01" value="1"></div>
+   <div class="sl"><label for="sX"><span>Point \(x\)</span><output id="oX"></output></label><input type="range" id="sX" min="-6" max="6" step="0.05" value="0"></div>
+  </div>
+  <div class="stats">
+   <div><b>Value \(y(x)\)</b><span id="vY"></span></div>
+   <div><b>Fraction of the limit</b><span id="vF"></span></div>
+  </div>
+  <p class="warn" id="warn"></p>
+  <div class="card"><h4>Card title</h4><div class="fig"><svg id="gL" role="img" aria-label="Describe the live plot."></svg></div></div>
+  <p class="note">A suggestion of what to try with the sliders.</p>
+ </div>
+</section>
+
+<!-- Optional: summary table. -->
+<section class="band">
+ <div class="read">
+  <h2 style="margin-top:0">Summary of results</h2>
+  <div class="tbl">
+   <table>
+    <thead><tr><th>Quantity</th><th>General result</th><th>For this model</th></tr></thead>
+    <tbody>
+     <tr><td>Name</td><td>\(\text{formula}\)</td><td>\(\text{value}\)</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p>One closing paragraph: what the model shows beyond itself.</p>
+ </div>
+</section>
+
+<footer class="band"><div class="read">By <a href="{% endraw %}{{ '/' | relative_url }}{% raw %}">Zhe Li</a>. Worked out from (source: course, paper, or book).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* outline: number and link every h2 and h3, matching the CSS counters */
+{const ol=$('toc');let cur=null,i=0,j=0;
+ for(const h of document.querySelectorAll('main h2, main h3, .lab h2, section.band h2')){
+  const li=document.createElement('li'),a=document.createElement('a'),n=document.createElement('span'),t=document.createElement('span');n.className='num';t.innerHTML=h.innerHTML;
+  if(h.tagName==='H2'){i++;j=0;h.id='s'+i;n.textContent=i+'.';a.href='#s'+i;a.append(n,t);li.append(a);cur=document.createElement('ol');li.append(cur);ol.append(li)}
+  else{j++;h.id='s'+i+'-'+j;n.textContent=i+'.'+j;a.href='#'+h.id;a.append(n,t);li.append(a);cur.append(li)}}
+ for(const o of ol.querySelectorAll('ol'))if(!o.children.length)o.remove()}
+/* plotting helpers: number format, nice ticks, a curve as a path, and an axes frame */
+const fmt=v=>{const a=Math.abs(v);if(a===0)return'0';if(a>=100)return v.toFixed(0);if(a>=10)return(+v.toFixed(1)).toString();return(+v.toFixed(2)).toString()};
+function ticks(a,b,n){const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=s/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,o=[];for(let v=Math.ceil(a/st)*st;v<=b+st*1e-9;v+=st)o.push(+v.toFixed(10));return o}
+function curve(f,xr,X,Y,c,n=240){let d='',pen=false;for(let i=0;i<=n;i++){const v=xr[0]+(xr[1]-xr[0])*i/n,y=f(v);if(!isFinite(y)){pen=false;continue}d+=(pen?'L':'M')+X(v).toFixed(1)+' '+Y(y).toFixed(1);pen=true}return`<path class="${c}" d="${d}"/>`}
+/* frame(svg id, {x:[min,max], y:[min,max], xt:[x ticks], yt:[y ticks], xl:'x label', L:left margin, fx/fy:tick formatters}, body)
+   body(X,Y,box) returns {lines: clipped to the plot area, top: drawn on top, unclipped} */
+function frame(id,o,body){
+ const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const L=o.L||44,Rt=12,T=20,B=38,w=W-L-Rt,h=H-T-B;
+ const X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*w,Y=v=>T+(o.y[1]-v)/(o.y[1]-o.y[0])*h;
+ let g=`<defs><clipPath id="${id}c"><rect x="${L}" y="${T-2}" width="${w}" height="${h+4}"/></clipPath></defs>`;
+ g+=o.yt.map(v=>`<line class="${Math.abs(v)<1e-12?'zero':'grid'}" x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${(o.fy||fmt)(v)}</text>`).join('');
+ g+=`<line class="zero" x1="${L}" x2="${L+w}" y1="${T+h}" y2="${T+h}"/>`;
+ g+=o.xt.map(v=>`<line class="tick" x1="${X(v)}" x2="${X(v)}" y1="${T+h}" y2="${T+h+4}"/><text x="${X(v)}" y="${T+h+17}" text-anchor="middle">${(o.fx||fmt)(v)}</text>`).join('');
+ g+=`<text class="lbl" x="${L+w}" y="${H-3}" text-anchor="end">${o.xl}</text>`;
+ const b=body(X,Y,{L,T,w,h});
+ s.innerHTML=g+`<g clip-path="url(#${id}c)">${b.lines||''}</g>${b.top||''}`;
+}
+/* subscript in SVG text: sub('c','vib',' / R') */
+const sub=(a,b,c='')=>`${a}<tspan dy="3" style="font-size:10px">${b}</tspan><tspan dy="-3">${c}</tspan>`;
+
+/* core:start  the model's formulas, exactly as derived on the page */
+const y=(x,a)=>a/(1+Math.exp(-x));
+/* core:end */
+
+/* Figure 2: a static plot */
+function drawFig2(){
+ frame('g1',{x:[-6,6],y:[0,1.1],xt:ticks(-6,6,6),yt:[0,0.25,0.5,0.75,1],xl:'x'},(X,Y,b)=>({
+  lines:curve(()=>1,[-6,6],X,Y,'dash',2)+curve(v=>y(v,1),[-6,6],X,Y,'val'),
+  top:`<text class="lbl" x="${b.L}" y="${b.T-7}">y / a</text>`}));
+}
+
+/* lab: read the sliders into st, update outputs and stats, redraw */
+const st={a:1,x:0};
+function lab(){
+ const {a,x}=st,v=y(x,a);
+ $('oA').textContent=a.toFixed(2);$('oX').textContent=x.toFixed(2);
+ $('vY').textContent=v.toFixed(3);
+ $('vF').textContent=(v/a).toFixed(3);
+ $('warn').textContent=Math.abs(x)>5?'Far from the middle, y is already close to a limit.':'';
+ frame('gL',{x:[-6,6],y:[0,2.2],xt:ticks(-6,6,6),yt:ticks(0,2.2,4),xl:'x'},(X,Y)=>({
+  lines:curve(v=>y(v,a),[-6,6],X,Y,'val'),
+  top:`<circle class="ring" cx="${X(x)}" cy="${Y(v)}" r="5"/>`}));
+}
+for(const [id,k] of [['sA','a'],['sX','x']])$(id).addEventListener('input',e=>{st[k]=+e.target.value;lab()});
+
+/* redraw every plot when its box changes size */
+function all(){drawFig2();lab()}
+let raf=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(all)});
+for(const id of ['g1','gL'])ro.observe($(id));
+all();
+}
+</script>
+<!-- If the page has SMIL-animated SVG figures, copy the reduced-motion script from the end of equipartition-heat-capacity.html. -->
+</body>
+</html>{% endraw %}
