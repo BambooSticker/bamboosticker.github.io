@@ -10,8 +10,6 @@ permalink: /gallery/two-stage-robust-opt/
 head_title: 'Two-Stage Robust Optimization'
 head_description: 'A reproduction of the column-and-constraint generation algorithm of Zeng and Zhao (2013) for two-stage robust optimization, with an interactive plot of the uncertainty set.'
 source: 'The algorithm and the case study are from Zeng and Zhao (2013).'
-outline: false
-shared_style: false
 ---
 
 ## The problem
@@ -78,7 +76,7 @@ $$
 
 The original problem has three nested levels, min–max–min, which a solver cannot handle directly. We rewrite it as a single minimization with finitely many constraints, one step at a time.
 
-### <span class="n">1</span>Name the recourse cost
+### Name the recourse cost
 
 For a fixed first-stage decision and a fixed demand, let $\phi$ be the cost of the best shipping plan:
 
@@ -92,7 +90,7 @@ $$
 \min_{(y,z)\in\mathcal S_y}\ \sum_if_iy_i+\sum_ia_iz_i+\max_{d\in\mathcal D}\ \phi(d;y,z). 
 $$
 
-### <span class="n">2</span>Replace the max with an upper bound
+### Replace the max with an upper bound
 
 A number $\eta$ is at least as large as the maximum exactly when it is at least as large as every value:
 
@@ -108,7 +106,7 @@ $$
 
 This is the **epigraph** form, and $\eta$ is the epigraph variable.
 
-### <span class="n">3</span>Merge the two minimizations
+### Merge the two minimizations
 
 Now the outer problem minimizes over $(y,z)$ and the inner one over $\eta$. Two nested minimizations are one joint minimization:
 
@@ -118,7 +116,7 @@ $$
 
 Nothing is lost here. The objective pushes $\eta$ down until it touches the largest recourse cost, so at the optimum $\eta$ equals the worst case.
 
-### <span class="n">4</span>Drop the inner min
+### Drop the inner min
 
 Each constraint still contains a minimization over $x$. The cheapest shipping plan costs at most $\eta$ exactly when some feasible plan does:
 
@@ -132,7 +130,7 @@ So we can remove the min and let the master problem choose $x$ itself, with a se
 The two operators turn into different things. The **max** over $d$ becomes <strong>“for all $d$”</strong>, which adds constraints. The **min** over $x$ becomes <strong>“there exists an $x$”</strong>, which adds variables.
 \end{result}
 
-### <span class="n">5</span>Keep only the extreme points
+### Keep only the extreme points
 
 The constraint must still hold for infinitely many $d\in\mathcal D$, but a worst-case demand always lies at an extreme point of the polytope $\mathcal D$, so the infinite domain reduces to a finite set of vertices. The master problem starts with a few of them, $d^1,\dots,d^k$, each with its own plan $x^l$:
 
@@ -168,15 +166,15 @@ which makes the subproblem a mixed-integer linear program. The first-stage cost 
 
 Start with the nominal demand as the only scenario, $d^1=\bar d$, which is itself an extreme point of $\mathcal D$ (all $g_j=0$), and repeat:
 
-### <span class="n">1</span>Solve the master problem
+### Solve the master problem
 
 This gives a candidate first-stage decision and the lower bound.
 
-### <span class="n">2</span>Solve the subproblem
+### Solve the subproblem
 
 This gives one extreme point, the worst demand for that decision. Update the upper bound if the new one is lower.
 
-### <span class="n">3</span>Compare the bounds
+### Compare the bounds
 
 If they are equal (within $10^{-4}$), stop. Otherwise, append this extreme point to the master problem as the new scenario $d^{k+1}$, with its own variables $x^{k+1}$ (the columns) and constraints, and return to step 1. The master problem grows by one extreme point per iteration. There are finitely many extreme points, so this ends after finitely many iterations.
 

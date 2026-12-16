@@ -9,8 +9,6 @@ github: 'https://github.com/BambooSticker/Model-Gallery/blob/main/QR_inventory.i
 permalink: /gallery/qr-inventory/
 head_title: '(Q, R) Inventory Control'
 head_description: 'The classical continuous-review (Q, R) inventory model, solved by a fixed-point iteration between the order quantity and the reorder point.'
-outline: false
-shared_style: false
 ---
 
 ## The problem
@@ -88,7 +86,7 @@ Equation 1 gives $Q$ if we know $R$, and equation 2 gives $R$ if we know $Q$. Th
 
 Neither equation can be solved alone, so we alternate between them.
 
-### <span class="n">1</span>Start from the economic order quantity
+### Start from the economic order quantity
 
 Ignoring stockouts, $n(R)=0$, equation 1 gives the <a href="https://en.wikipedia.org/wiki/Economic_order_quantity">economic order quantity</a> (EOQ):
 
@@ -96,7 +94,7 @@ $$
 Q_0=\sqrt{\frac{2K\lambda}{h}}=100. 
 $$
 
-### <span class="n">2</span>Update the reorder point
+### Update the reorder point
 
 Use equation 2 with the current $Q$:
 
@@ -104,7 +102,7 @@ $$
 R_i=F^{-1}\Big(1-\frac{Q_ih}{p\lambda}\Big). 
 $$
 
-### <span class="n">3</span>Update the order quantity
+### Update the order quantity
 
 Use equation 1 with the new $R$:
 

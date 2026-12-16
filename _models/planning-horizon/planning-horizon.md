@@ -8,10 +8,7 @@ importance: 0
 permalink: /gallery/planning-horizon/
 head_title: 'Planning Horizon in Optimal Control'
 head_description: 'A step-by-step calculus of variations tutorial for scalar LQR, with interactive plots of how the planning horizon shapes the optimal policy.'
-byline: 'Interactive tutorial by'
 source: 'All curves are the closed-form solution derived above.'
-outline: false
-shared_style: false
 ---
 
 ## The problem
@@ -30,10 +27,9 @@ Two details shape everything below: the final state $x(T)$ is **free**, and the 
 
 The plan: rewrite the problem as a minimization over paths $x(\cdot)$, require the first variation to vanish, and read off a differential equation with boundary conditions. Then solve it.
 
-### <span class="n">1</span>Eliminate the control
+### Eliminate the control
 
 The dynamics are a constraint linking $u$ and $x$, not a control law. Because $b\neq0$, they can be solved for $u$, so each path $x(\cdot)$ fixes its control and we can optimize over paths directly.
-{: .why}
 
 From $\dot x=ax+bu$, the control along a path is $u=(\dot x-ax)/b$. Substituting into the cost gives
 
@@ -43,10 +39,9 @@ $$
 
 $J$ is a *functional*: it maps a whole function $x(\cdot)$ to a number. We look for the $x(\cdot)$ with $x(0)=x_0$ that makes it smallest.
 
-### <span class="n">2</span>Perturb the path
+### Perturb the path
 
 At a minimizer, any small admissible change of the path must leave the cost unchanged to first order, just as $f'(x^*)=0$ for an ordinary function.
-{: .why}
 
 Take a candidate $x$ and a perturbation $\eta(t)$. Because $x(0)=x_0$ is fixed, we need $\eta(0)=0$; because $x(T)$ is free, $\eta(T)$ is unrestricted. Define $\phi(\varepsilon)=J[x+\varepsilon\eta]$. The first variation is
 
@@ -60,19 +55,17 @@ $$
 \frac{\partial L}{\partial x}=q\,x-\frac{ra}{b^2}\big(\dot x-ax\big)=q\,x-\frac{ra}{b}\,u,\qquad \frac{\partial L}{\partial \dot x}=\frac{r}{b^2}\big(\dot x-ax\big)=\frac{r}{b}\,u. 
 $$
 
-### <span class="n">3</span>Integrate by parts
+### Integrate by parts
 
 The term with $\dot\eta$ is awkward because $\eta$ and $\dot\eta$ are not independent. Moving the derivative off $\eta$ leaves everything multiplied by $\eta$ itself.
-{: .why}
 
 $$
 \delta J=\Big[\frac{\partial L}{\partial \dot x}\,\eta\Big]_0^T+\int_0^T\Big(\frac{\partial L}{\partial x}-\frac{d}{dt}\frac{\partial L}{\partial \dot x}\Big)\eta\,dt. 
 $$
 
-### <span class="n">4</span>Set the first variation to zero
+### Set the first variation to zero
 
 $\delta J=0$ must hold for every admissible $\eta$. Choosing $\eta$ cleverly splits this into an equation in the interior and conditions at the ends.
-{: .why}
 
 **Interior.** First take perturbations with $\eta(0)=\eta(T)=0$. The boundary term vanishes, and by the fundamental lemma of the calculus of variations the integrand must vanish. This is the Euler–Lagrange equation:
 
@@ -100,10 +93,9 @@ $$
 \ddot x=\omega^2x,\qquad x(0)=x_0,\qquad \dot x(T)=a\,x(T). 
 $$
 
-### <span class="n">5</span>Solve the boundary-value problem
+### Solve the boundary-value problem
 
 Writing the general solution in terms of the time-to-go $\tau=T-t$ makes the end condition easy to apply.
-{: .why}
 
 The general solution is $x=A\cosh\omega\tau+B\sinh\omega\tau$, so $\dot x=-A\omega\sinh\omega\tau-B\omega\cosh\omega\tau$. At $t=T$ ($\tau=0$) the end condition reads $-B\omega=aA$, so $B=-aA/\omega$. Define
 
@@ -121,10 +113,9 @@ $$
 
 With $a=0$ and $b=q=r=1$, this reduces to $x^*=x_0\cosh(T-t)/\cosh T$ and $u^*=-x_0\sinh(T-t)/\cosh T$.
 
-### <span class="n">6</span>Confirm it is a minimum and compute the cost
+### Confirm it is a minimum and compute the cost
 
 $\delta J=0$ identifies stationary paths. Convexity makes a stationary path globally optimal.
-{: .why}
 
 $L$ is a sum of squares of linear functions of $(x,\dot x)$, so it is convex, and any stationary path is a global minimizer. Because $J$ is quadratic, every admissible perturbation $\eta$ gives
 
@@ -138,10 +129,9 @@ $$
 J^*=\frac12\Big[x\,\frac{\partial L}{\partial\dot x}\Big]_0^T=-\frac{r}{2b}\,x_0\,u^*(0)=\frac12\,\frac{q\tanh\omega T}{\omega-a\tanh\omega T}\,x_0^2. 
 $$
 
-### <span class="n">7</span>Read off a feedback law
+### Read off a feedback law
 
 The solution was computed for one particular $x_0$. Dividing $u^*$ by $x^*$ removes $x_0$ and leaves a rule that depends only on time.
-{: .why}
 
 $$
 u^*=-\frac{b}{r}\,P(t)\,x,\qquad P(t)=\frac{q\tanh\omega(T-t)}{\omega-a\tanh\omega(T-t)}. 
@@ -180,7 +170,7 @@ This $P$ solves the same Riccati equation with $P(T)=s$, and the optimal cost is
 \end{figure}
 
 Plots use $x_0=1$; the state, control and policy scale linearly with $x_0$, the cost with $x_0^2$. In the policy plot, lines show $u=-\tfrac{b}{r}P(t)x$ at $t=0,\,T/4,\,T/2,\,3T/4,\,T$ (fainter is later), and dots mark where the optimal path meets each one.
-{: style="font-size:14px;color:var(--mute);margin:12px 0 0"}
+{: .note}
 
 \end{lab}
 

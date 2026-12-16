@@ -9,8 +9,6 @@ github: 'https://github.com/BambooSticker/Model-Gallery/blob/main/benders_mpc.ip
 permalink: /gallery/benders-mpc/
 head_title: 'Benders Decomposition for MPC'
 head_description: 'A one-dimensional, one-step model predictive control problem solved by generalized Benders decomposition, with interactive plots of the cuts.'
-outline: false
-shared_style: false
 ---
 
 ## The problem
@@ -63,19 +61,19 @@ The master problem does not see this curve. It has to learn it from the cuts, an
 
 Each iteration $l$ has three steps.
 
-### <span class="n">1</span>Solve the master problem
+### Solve the master problem
 
 This gives the next input $u^l$. In the first iteration, we can also skip this step and supply a starting input.
 
-### <span class="n">2</span>Solve the subproblem
+### Solve the subproblem
 
 Fix $u=u^l$, and record the cost $\mathcal S(u^l)$ and the dual $\lambda^l$.
 
-### <span class="n">3</span>Add the Benders cut
+### Add the Benders cut
 
 Add $\eta\ge\mathcal S(u^l)+\lambda^l(u-u^l)$ to the master problem, and return to step 1.
 
-\begin{lab}[wide]{Benders iterations with and without initialization}
+\begin{lab}{Benders iterations with and without initialization}
 
 ## Eight iterations, with and without initialization
 

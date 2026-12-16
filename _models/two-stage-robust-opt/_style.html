@@ -1,81 +1,15 @@
 <style>
-/* Same style as planning-horizon.html: black, white and neutral greys throughout, plots included.
-   Line style: solid for visible edges of the polyhedron, dashed for hidden ones. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1c);--ink:light-dark(#111,#e8e8e8);--mute:light-dark(#595959,#a8a8a8);--rule:light-dark(#d9d9d9,#3a3a3a);--panel:light-dark(#f5f5f5,#242424)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.read{max-width:760px;margin:0 auto}
-h1,h2,h3{font-weight:600;letter-spacing:-.015em;line-height:1.12;text-wrap:balance}
-h1{font-size:clamp(32px,4.6vw,46px);margin:0 0 12px}
-h2{font-size:clamp(24px,3vw,30px);margin:34px 0 12px}
-h3{font-size:18.5px;margin:30px 0 8px;display:flex;gap:12px;align-items:baseline}
-h3 .n{font:500 14px 'IBM Plex Sans',sans-serif;color:var(--bg);background:var(--ink);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none;transform:translateY(-2px)}
-p{margin:0 0 14px}
-a{color:var(--ink)}
-.back{margin:0 0 20px;font-size:15px}
-.back a{text-decoration:none}
-.back a:hover{text-decoration:underline}
-.dek{font-size:18.5px;color:var(--mute);margin-bottom:8px}
-.prob{border-block:2px solid var(--ink);padding:6px 0;margin:10px 0 16px}
-mjx-container[display="true"]{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
-ol{padding-left:22px}
-li{margin-bottom:10px}
-.box{border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;background:var(--panel)}
-.box p:last-child{margin:0}
-.lab{background:var(--panel);border-block:1px solid var(--rule)}
-.lab h2{margin-top:0}
-.ctl{display:grid;grid-template-columns:auto minmax(200px,420px);gap:6px 36px;align-items:end;justify-content:start;margin:0 0 12px}
-.seg{border:0;margin:0;padding:0;display:flex}
-.seg legend{font-size:14.5px;font-weight:500;padding:0;margin-bottom:4px}
-.seg label{position:relative;cursor:pointer}
-.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.seg span{display:grid;place-items:center;width:56px;height:40px;border:1px solid var(--ink);font-weight:500}
-.seg label:first-of-type span{border-radius:6px 0 0 6px;border-right:0}
-.seg label:last-of-type span{border-radius:0 6px 6px 0}
-.seg input:checked+span{background:var(--ink);color:var(--bg)}
-.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
-.ctl .sl label{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;font-weight:500}
-.ctl output{font-variant-numeric:tabular-nums;white-space:nowrap}
-.ctl input[type=range]{width:100%;height:30px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
-input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mute);margin:0 0 12px}
-.legend span{display:inline-flex;align-items:center;gap:8px}
-.sw{width:26px;height:0;border-top:2px solid var(--ink);display:inline-block}
-.sw.r{width:16px;height:16px;border:1.8px solid var(--ink);border-radius:50%}
-.sw.o{width:8px;height:8px;border:0;border-radius:50%;background:var(--ink)}
-.card{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px 6px}
-.card h4{margin:0 0 2px;font:500 15px 'IBM Plex Sans',sans-serif}
-.card h4 span{color:var(--mute);font-weight:400}
-.fig{position:relative;height:370px}
+/* two-stage-robust-opt: only what its lab needs; everything else is the shared gallery style.
+   The iteration switch beside one slider, and the 3-D uncertainty set, which you drag to turn. */
+.ctl{grid-template-columns:auto minmax(200px,420px);gap:6px 36px;align-items:end;justify-content:start}
+.fig{height:370px}
 #gD{cursor:grab;touch-action:pan-y}
 #gD:active{cursor:grabbing}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.note{font-size:14px;color:var(--mute);margin:10px 0 0}
-svg text{font:12.5px 'IBM Plex Sans',system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-svg .lbl{fill:var(--ink);font-weight:500}
-svg .grid{stroke:var(--rule);stroke-width:1}
-svg .zero{stroke:var(--mute);stroke-width:1}
-svg .face{fill:var(--ink);fill-opacity:.05}
-svg .edge{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
-svg .hid{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4}
-svg .ring{fill:none;stroke:var(--ink);stroke-width:1.8}
-svg .pt{fill:var(--ink)}
-svg .dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
-.tbl{overflow-x:auto;margin-top:20px}
-table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
-th,td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
-th{font-weight:500}
-th:first-child,td:first-child{text-align:left;padding-left:0}
-thead tr:last-child th{border-bottom:1.5px solid var(--ink)}
-.sym th,.sym td{text-align:left}
-.sym td:nth-child(2){white-space:normal}
-.sym tr:has(+.sep) td{border-bottom-color:var(--ink)}
+.fig svg .face{fill:var(--ink);fill-opacity:.05}
+.fig svg .edge{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.fig svg .hid{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4}
+.fig svg .pt{fill:var(--ink)}
 .nb{white-space:nowrap}
-.tbl+h2{margin-top:40px}
-footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
-@media(max-width:760px){.ctl{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:620px){.fig{height:340px}th,td{padding-inline:8px}}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.fig{height:340px}}
 </style>
