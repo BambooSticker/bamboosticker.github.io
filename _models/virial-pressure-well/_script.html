@@ -1,5 +1,7 @@
 <script>
-/* virial-pressure-well lab: one particle in U(x) = a|x|^n between hard walls, Langevin dynamics, wall pressure measured as impulse per time */
+/* virial-pressure-well lab: one particle in U(x) = a|x|^n between hard walls. Each step is velocity Verlet with reflecting walls,
+   then (thermostat on) the exact Langevin friction-and-kick step, as in the page text. Estimators: T = 2K/k_B n_DOF and the
+   virial P = [2K + x f]/L. The wall hits are drawn (momentum 2m|v*| each) but not used to measure P. */
 {
 const {$, ticks, curve, frame} = GP;
 /* ---- core: one particle in U(x) = a|x|^n between hard walls at x = ±h (units k_BT = m = a = 1) ---- */
@@ -33,7 +35,7 @@ function gauss(){
  let u=0;while(u===0)u=Math.random();
  const r=Math.sqrt(-2*Math.log(u)),t=2*Math.PI*Math.random();_gSpare=r*Math.sin(t);return r*Math.cos(t);
 }
-function newState(){return {x:0,v:gauss(),t:0,J:0,hits:0}}
+function newState(){return {x:0,v:gauss(),t:0,J:0,hits:0,M:0,K2:0,XF:0}}
 /* A sub-step with elastic reflection at x = ±w; each bounce delivers 2|v| to that wall */
 function _drift(s,w,d,onHit){
  s.x+=d*s.v;
@@ -42,20 +44,21 @@ function _drift(s,w,d,onHit){
   const imp=2*Math.abs(s.v);s.J+=imp;s.hits++;if(onHit)onHit(side,imp);
  }
 }
-function _baoab(s,n,w,dt,gamma,onHit){
+/* one velocity Verlet step: half kick with f(t), drift (with the walls), new force, half kick with f(t+dt) */
+function _vv(s,n,w,dt,onHit){
  s.v+=0.5*dt*F(n,s.x);
- _drift(s,w,0.5*dt,onHit);
- const c=Math.exp(-gamma*dt);s.v=c*s.v+Math.sqrt(1-c*c)*gauss();
- _drift(s,w,0.5*dt,onHit);
+ _drift(s,w,dt,onHit);
  s.v+=0.5*dt*F(n,s.x);
 }
-/* one BAOAB Langevin step; substeps when the local stiffness makes omega*dt large (steep n far out) */
-function step(s,n,h,dt,gamma,onHit){
+/* one MD step: velocity Verlet (split into substeps where the steep n = 8 well makes the force change fast),
+   then the Langevin line v <- e^{-gamma dt/m} v + sqrt(k_BT/m (1 - e^{-2 gamma dt/m})) R, then the estimators */
+function step(s,n,h,dt,gamma,thermo,onHit){
  const w=wallOf(n,h);let m=1;
  if(n!==Infinity&&n>1){const a=Math.abs(s.x),om=Math.sqrt(n*(n-1)*Math.pow(a,n-2)),f=Math.abs(F(n,s.x));m=Math.max(1,Math.ceil(om*dt/0.4),Math.ceil(f*dt/2))}
  if(m>64)m=64;
- const d=dt/m;for(let i=0;i<m;i++)_baoab(s,n,w,d,gamma,onHit);
- s.t+=dt;
+ const d=dt/m;for(let i=0;i<m;i++)_vv(s,n,w,d,onHit);
+ if(thermo){const c=Math.exp(-gamma*dt);s.v=c*s.v+Math.sqrt(1-c*c)*gauss()}
+ s.t+=dt;s.M++;s.K2+=s.v*s.v;s.XF+=s.x*F(n,s.x);
 }
 /* ---- wall-pressure simulation panel (uses core: U, F, wallOf, rhoX, Ptheory, newState, step) ---- */
 {
@@ -64,7 +67,7 @@ const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{match
 const DT=0.002,GAMMA=0.5,SIM_PER_SEC=6,MAX_STEPS=4000,XR=3.2,UTOP=4,TRAIL=22;
 const POP_MS=900,POP_IN=120,FLASH_MS=220,POP_GAP_FAST=1000/6;
 const PRE={far:[2,2.5],cut:[2,0.6],box:[Infinity,1]};
-let n=2,h=0.6,s,hist,nb=1,hbw=1,hN=0,acc=0,playing=!RM.matches,speed=1,visible=true,raf=0,last=0,lastStat=0;
+let n=2,h=0.6,thermo=true,s,hist,nb=1,hbw=1,hN=0,acc=0,playing=!RM.matches,speed=1,visible=true,raf=0,last=0,lastStat=0;
 let ser=[],dS=0.25,nextS=0.25;
 let pops=[],hitsNow=[],pend=null,lastPop=-1e9,flash=[-1e9,-1e9],trail=[];
 let W=0,H=0,dpr=1,col={};
@@ -84,10 +87,10 @@ function reset(){
  stats();draw(performance.now());
 }
 const onHit=(side,imp)=>{hitsNow.push({side,imp})};
+const Pvir=()=>s.M?(s.K2+s.XF)/(s.M*2*wallOf(n,h)):NaN;
 function stats(){
- const w=wallOf(n,h);
- $('lab-hits').textContent=s.hits.toLocaleString('en-US');
- $('lab-p').textContent=s.t>0?(s.J/(2*s.t)).toFixed(3):'–';
+ $('lab-t').textContent=s.M?(s.K2/s.M).toFixed(3):'–';
+ $('lab-pv').textContent=s.M?Pvir().toFixed(3):'–';
  $('lab-pt').textContent=Ptheory(n,h).toFixed(3);
  drawErg();
 }
@@ -95,9 +98,9 @@ function stats(){
 function drawErg(){
  const Pt=Ptheory(n,h),T=Math.max(20,s.t),top=Pt>0.05?2*Pt:0.2,g0={PL:W&&W<480?30:36};
  frame('lab-e',{x:[0,T],y:[0,top],xt:ticks(0,T,5),yt:ticks(0,top,4),xl:'time t',L:g0.PL},(X,Y,b)=>{
-  let d='';for(const [t,p] of ser)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(Math.min(p,top*1.05)).toFixed(1);
+  let d='';for(const [t,q] of ser)d+=(d?'L':'M')+X(t).toFixed(1)+' '+Y(Math.max(-top*.05,Math.min(q,top*1.05))).toFixed(1);
   return{lines:curve(()=>Pt,[0,T],X,Y,'dash',2)+(d?`<path class="val" d="${d}"/>`:''),
-   top:`<text class="lbl" x="${b.L}" y="${b.T-7}">time-averaged P</text><rect x="${X(T)-148}" y="${b.T+2}" width="146" height="42" rx="4" style="fill:var(--bg);opacity:.9"/><line class="val" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+15}" y2="${b.T+15}"/><text x="${X(T)-106}" y="${b.T+19}">time average</text><line class="dash" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+33}" y2="${b.T+33}"/><text x="${X(T)-106}" y="${b.T+37}">⟨P⟩ = k<tspan dy="3" style="font-size:10px">B</tspan><tspan dy="-3">T ρ</tspan><tspan dy="3" style="font-size:10px">w</tspan></text>`}});
+   top:`<text class="lbl" x="${b.L}" y="${b.T-7}">time-averaged P</text><rect x="${X(T)-148}" y="${b.T+2}" width="146" height="42" rx="4" style="fill:var(--bg);opacity:.9"/><line class="val" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+15}" y2="${b.T+15}"/><text x="${X(T)-106}" y="${b.T+19}">virial estimator</text><line class="dash" x1="${X(T)-140}" x2="${X(T)-114}" y1="${b.T+33}" y2="${b.T+33}"/><text x="${X(T)-106}" y="${b.T+37}">⟨P⟩ = k<tspan dy="3" style="font-size:10px">B</tspan><tspan dy="-3">T ρ</tspan><tspan dy="3" style="font-size:10px">w</tspan></text>`}});
 }
 function ui(){
  const w=wallOf(n,h),key=n===Infinity?'inf':String(n);
@@ -213,8 +216,8 @@ function loop(now){
  if(playing&&visible){
   acc+=rdt*SIM_PER_SEC*speed;let k=Math.floor(acc/DT);if(k>MAX_STEPS){k=MAX_STEPS;acc=0}else acc-=k*DT;
   const w=wallOf(n,h);
-  for(let i=0;i<k;i++){step(s,n,h,DT,GAMMA,onHit);let b=Math.floor((s.x+w)/hbw);if(b<0)b=0;else if(b>=nb)b=nb-1;hist[b]++;hN++;
-   if(s.t>=nextS){ser.push([s.t,s.J/(2*s.t)]);nextS+=dS;if(ser.length>900){ser=ser.filter((_,j)=>j%2===1);dS*=2}}}
+  for(let i=0;i<k;i++){step(s,n,h,DT,GAMMA,thermo,onHit);let b=Math.floor((s.x+w)/hbw);if(b<0)b=0;else if(b>=nb)b=nb-1;hist[b]++;hN++;
+   if(s.t>=nextS){ser.push([s.t,Pvir()]);nextS+=dS;if(ser.length>900){ser=ser.filter((_,j)=>j%2===1);dS*=2}}}
   trail.push(s.x);if(trail.length>TRAIL)trail.shift();
   const gap=speed>1?POP_GAP_FAST:0;
   for(const hit of hitsNow){if(now-lastPop>=gap)spawn(hit,now);else pend=hit}
@@ -233,6 +236,7 @@ function kick(){if(!raf&&visible){last=performance.now();raf=requestAnimationFra
 $('lab-n').addEventListener('change',e=>{const v=e.target.value;setConf(v==='inf'?Infinity:+v,h)});
 $('lab-h').addEventListener('input',e=>setConf(n,+e.target.value));
 $('lab-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p];setConf(p[0],p[1])});
+$('lab-th').addEventListener('change',e=>{thermo=e.target.checked;reset();kick()});
 $('lab-speed').addEventListener('change',e=>{speed=+e.target.value});
 const playBtn=$('lab-play');
 function setPlay(p){playing=p;playBtn.textContent=p?'Pause':'Play';if(p){stats();kick()}else stats()}
