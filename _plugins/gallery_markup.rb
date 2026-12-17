@@ -17,6 +17,7 @@
 #   \begin{lab}{aria label} ... \end{lab}         full-width grey band (interactive lab); \begin{lab}[wide]{..} for the wide column
 #   \begin{wide} ... \end{wide}                   switch to the wide column inside a band
 #   {: .note}  {: .why}  under a paragraph         give it a class (kramdown attribute list)
+#   <!-- ... -->                                 a draft or note to yourself: dropped, never published
 #
 # Per page, in _models/<slug>/:  <id>.html for each figure, _style.html (CSS, put in <head>), _script.html
 # (put at the end of <body>; for scripts that draw several figures).
@@ -101,10 +102,12 @@ module GalleryMarkup
 
   # ---------------------------------------------------------------- code and math
 
+  # Code is set aside first, so that "<!--" inside code is kept. HTML comments are then dropped:
+  # they are drafts and notes in the source, and never reach the published page.
   def protect_code(md, code)
-    md = md.gsub(/<!--.*?-->/m) { |m| code.put(m) }
     md = md.gsub(/^([ \t]*)(```|~~~)[^\n]*\n.*?^[ \t]*\2[ \t]*$/m) { |m| code.put(m) }
-    md.gsub(/(`+)(?:(?!\1)[^\n])+?\1/) { |m| code.put(m) }
+    md = md.gsub(/(`+)(?:(?!\1)[^\n])+?\1/) { |m| code.put(m) }
+    md.gsub(/<!--.*?-->/m, "")
   end
 
   def restore_code(md, code)
