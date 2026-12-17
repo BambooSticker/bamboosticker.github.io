@@ -373,17 +373,11 @@ progress::-moz-progress-bar {
 
 html:has(.terrain) {
   --scene-height: min(42vh, 452px);
-
-  /* Keeps a link that gets the keyboard focus clear of the scene. */
-  @media (min-height: 480px) {
-    scroll-padding-bottom: calc(var(--scene-height) + 2.5rem);
-  }
 }
 
 /* Home page. The layout's nested wrappers are dissolved into one grid, so that the portrait
-   can stand beside the name and the terrain band can span the page. Everything stays in
-   flow. The last row keeps room for the scene; the scene's own area is the whole grid, so that
-   it can stick to the bottom of the window. */
+   can stand beside the name. The scene is a faint picture fixed behind the page; the text and
+   the footer sit above it. */
 body:has(.terrain) {
   > [role="main"] {
     display: flex;
@@ -398,7 +392,7 @@ body:has(.terrain) {
     display: grid;
     flex: 1 0 auto;
     margin-top: -1.75rem;
-    grid-template-rows: auto auto auto 1fr var(--scene-height);
+    grid-template-rows: auto auto auto 1fr;
     grid-template-columns: minmax(15px, 1fr) minmax(0, calc(var(--max-content-width) - 30px)) minmax(15px, 1fr);
   }
 
@@ -436,10 +430,13 @@ body:has(.terrain) {
     padding-bottom: 1.75rem;
   }
 
-  .terrain {
-    grid-row: 1 / -1;
-    grid-column: 1 / -1;
-    align-self: end;
+  .post-header,
+  .portrait-block,
+  .home-text,
+  .home-questions,
+  footer {
+    position: relative;
+    z-index: 1;
   }
 
   #back-to-top {
@@ -450,7 +447,7 @@ body:has(.terrain) {
 @media (min-width: 640px) {
   body:has(.terrain) {
     .post {
-      grid-template-rows: auto auto 1fr var(--scene-height);
+      grid-template-rows: auto auto 1fr;
       grid-template-columns: minmax(15px, 1fr) minmax(0, calc(var(--max-content-width) - 230px)) 200px minmax(15px, 1fr);
     }
 
@@ -650,38 +647,22 @@ body:has(.terrain) {
   }
 }
 
-/* The scene stays at the bottom of the window. A long page scrolls behind it: the text fades out
-   at its upper edge and never covers it. terrain.js sets --scene-height to fit the window. */
+/* The scene is a faint background, fixed to the bottom of the window behind the text.
+   terrain.js sets --scene-height to fit the window. */
 .terrain {
-  position: sticky;
+  position: fixed;
+  right: 0;
   bottom: 0;
-  z-index: 2;
-  width: 100%;
+  left: 0;
+  z-index: 0;
   height: var(--scene-height);
   overflow-x: clip;
-  background-color: var(--global-bg-color);
-
-  &::before {
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    left: 0;
-    height: 2rem;
-    background: linear-gradient(to top, var(--global-bg-color), transparent);
-    content: "";
-    pointer-events: none;
-  }
+  opacity: 0.4;
+  pointer-events: none;
 
   canvas {
     display: block;
     image-rendering: pixelated;
-  }
-}
-
-/* In a very low window, or at high zoom, the text needs all the room. */
-@media (max-height: 479.98px) {
-  .terrain {
-    position: static;
   }
 }
 
