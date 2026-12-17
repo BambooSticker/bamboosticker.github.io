@@ -129,7 +129,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sw.t{border-top:2px dotted var(--ink)}
 .sw.o{width:8px;height:8px;border:0;border-radius:50%;background:var(--ink)}
 .card h4 span{color:var(--mute);font-weight:400}
-.fig svg .opt{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3}
+.fig svg .opt{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:2 3;fill:none}
 .fig svg .dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
 /* tables of results (class res): numbers right-aligned; rows of class off are greyed out */
 .res th,.res td{text-align:right;white-space:nowrap}
@@ -140,6 +140,25 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* the first heading of a page sits closer to the outline */
 main .read>h2:first-child{margin-top:28px}
 /* pieces of the Markdown markup: a band after a lab, table captions, pending figures, equation links */
+/* code: inline and blocks, in grey only; comments muted */
+.read code{font:0.9em/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.read pre{margin:14px 0 18px;padding:12px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto;line-height:1.5}
+.read pre code{font-size:13px;line-height:1.5;white-space:pre}
+.read pre .c,.read pre .c1{color:var(--mute);font-style:normal}
+.read pre .k{font-weight:600}
+.read .highlighter-rouge{margin:0}
+/* a collapsible code block: <details class="code" open markdown="1"><summary>…</summary> code </details> */
+.read details.code{margin:14px 0 18px}
+.read details.code>summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;list-style:none;user-select:none}
+.read details.code>summary::-webkit-details-marker{display:none}
+.read details.code>summary::before{content:"▸";font-size:12px;transition:transform .15s}
+.read details.code[open]>summary::before{transform:rotate(90deg)}
+.read details.code>summary::after{content:"show";color:var(--mute);font-weight:400}
+.read details.code[open]>summary::after{content:"hide"}
+.read details.code>summary:hover{background:var(--panel)}
+.read details.code>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.read details.code pre{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.read details.code>summary::before{transition:none}}
 section.band:not(.lab)>.read:first-child>h2:first-child{margin-top:0}
 .tab figcaption{margin:0 0 6px}
 .tab .tbl{margin:0}
