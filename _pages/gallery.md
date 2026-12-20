@@ -2,7 +2,6 @@
 layout: page
 title: model gallery
 permalink: /gallery/
-description: mathematical models and interactive explainers from coursework, research, and self-study
 nav: true
 nav_order: 4
 ---

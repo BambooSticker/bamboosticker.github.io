@@ -2,7 +2,6 @@
 layout: page
 permalink: /favorite-papers/
 title: favorite papers
-description: papers I keep coming back to
 nav: true
 nav_order: 5
 ---
